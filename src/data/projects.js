@@ -5,8 +5,8 @@
 // Brands/Clients: Adentech, Reliance, Red Bull, Vishwa Vinayak Group, Zaggle, Yukio, Influencers, and Personal Works
 
 export const PROJECT_CATEGORIES = [
-  { id: 'all', label: 'ALL WORKS', countLabel: '17' },
-  { id: 'corporate', label: 'CORPORATE / CLIENT', countLabel: '08' },
+  { id: 'all', label: 'ALL WORKS', countLabel: '16' },
+  { id: 'corporate', label: 'CORPORATE / CLIENT', countLabel: '07' },
   { id: 'smm', label: 'SOCIAL MEDIA (SMM)', countLabel: '04' },
   { id: 'reels', label: 'SHORT-FORM / REELS', countLabel: '04' },
   { id: 'cinematic', label: 'CINEMATIC / CREATIVE', countLabel: '01' },

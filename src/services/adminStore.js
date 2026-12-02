@@ -589,20 +589,25 @@ class AdminStore {
   }
 
   async syncToBackend() {
+    if (!this.cache?.settings?.syncToLocalBackend) return;
     try {
       const backendUrl = this.cache?.settings?.backendApiUrl || 'http://localhost:3001';
       fetch(`${backendUrl}/api/portfolio-data`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
         body: JSON.stringify(this.cache),
       }).catch(() => {});
     } catch (_) {}
   }
 
   async syncFromBackend() {
+    if (!this.cache?.settings?.syncToLocalBackend) return;
     try {
       const backendUrl = this.cache?.settings?.backendApiUrl || 'http://localhost:3001';
-      const res = await fetch(`${backendUrl}/api/portfolio-data`).catch(() => null);
+      const res = await fetch(`${backendUrl}/api/portfolio-data`, {
+        credentials: 'include',
+      }).catch(() => null);
       if (res && res.ok) {
         const json = await res.json();
         if (json?.success && json?.data) {
@@ -1274,7 +1279,7 @@ class AdminStore {
         : (this.cache?.settings?.adminPasscode && this.cache.settings.adminPasscode.toLowerCase() === trimmedLower);
       const matchesSettingsEmail = Boolean(settingsEmail && settingsEmail.toLowerCase() === trimmedLower);
 
-      if (matchesSettingsPin || matchesSettingsEmail || trimmedLower === 'admin' || trimmedLower === 'ritik' || trimmedLower === '2026') {
+      if (matchesSettingsPin || matchesSettingsEmail) {
         authenticatedUser = users.find((u) => u.role === 'owner') || users[0];
       }
     }

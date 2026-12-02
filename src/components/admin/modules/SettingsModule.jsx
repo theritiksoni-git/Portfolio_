@@ -17,7 +17,7 @@ import { showAdminToast, showAdminConfirm } from '../common/AdminPopupMessage';
 
 export default function SettingsModule() {
   const [settings, setSettings] = useState(adminStore.getModule('settings'));
-  const [passcode, setPasscode] = useState(settings.adminPasscode || '2026');
+  const [passcode, setPasscode] = useState('');
   const [showSettingsPin, setShowSettingsPin] = useState(false);
   const [testingEmail, setTestingEmail] = useState(false);
   const [emailTestResult, setEmailTestResult] = useState(null);
@@ -26,7 +26,6 @@ export default function SettingsModule() {
     const handleUpdate = () => {
       const s = adminStore.getModule('settings');
       setSettings(s);
-      if (s.adminPasscode) setPasscode(s.adminPasscode);
     };
     window.addEventListener('control-room-updated', handleUpdate);
     return () => window.removeEventListener('control-room-updated', handleUpdate);
@@ -81,8 +80,11 @@ export default function SettingsModule() {
     const updates = { ...settings };
     if (passcode && passcode.trim()) {
       updates.adminPasscode = passcode.trim();
+    } else {
+      delete updates.adminPasscode;
     }
     adminStore.updateSettings(updates);
+    setPasscode('');
     showAdminToast({
       type: 'success',
       title: 'SETTINGS UPDATED',
@@ -318,7 +320,7 @@ export default function SettingsModule() {
                     value={passcode}
                     onChange={(e) => setPasscode(e.target.value)}
                     className="w-full pl-9 pr-9 py-2 rounded-xl bg-zinc-900 border border-white/10 text-white focus:outline-none focus:border-cyan-500 font-mono font-bold tracking-widest"
-                    placeholder="Enter private PIN..."
+                    placeholder="Leave blank to keep current PIN..."
                   />
                   <button
                     type="button"

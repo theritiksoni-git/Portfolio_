@@ -49,7 +49,7 @@ const renderSocialIcon = (platform = '') => {
 };
 
 const CinematicFooter = ({ onOpenResume }) => {
-  const { socialLinks, settings } = usePortfolioData();
+  const { socialLinks, settings, availability } = usePortfolioData();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -100,7 +100,7 @@ const CinematicFooter = ({ onOpenResume }) => {
 
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-950 border border-white/10 text-cyan-300 font-mono text-[10px] tracking-widest uppercase">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" />
-              <span>AVAILABLE FOR COMMISSIONS // 2024–2025</span>
+              <span>{availability?.status || 'BOOKING Q2 / Q3 2026'}</span>
             </div>
           </div>
 

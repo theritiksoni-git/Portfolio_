@@ -5,6 +5,7 @@ const axios = require("axios");
 const nodemailer = require("nodemailer");
 const session = require("express-session");
 const bodyParser = require("body-parser");
+const crypto = require("crypto");
 const dotenv = require("dotenv");
 const path = require("path");
 const fs = require("fs");
@@ -38,8 +39,11 @@ app.use(cors({
   credentials: true
 }));
 
-// Session configuration with security flags and strong fallback
-const sessionSecret = process.env.SESSION_SECRET || "RS_PORTFOLIO_AUTH_SEC_889210_RITIK";
+// Session configuration with security flags and ephemeral fallback if unset
+const sessionSecret = process.env.SESSION_SECRET || (() => {
+  console.warn("SESSION_SECRET not set; using ephemeral session secret for this process.");
+  return crypto.randomBytes(32).toString("hex");
+})();
 app.use(
   session({
     secret: sessionSecret,

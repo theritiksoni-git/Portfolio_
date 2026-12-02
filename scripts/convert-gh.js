@@ -69,11 +69,8 @@ function convert32to16Wav(inputPath, outputPath) {
 
 const baseDir = path.resolve(__dirname, '..');
 for (let i = 1; i <= 6; i++) {
-  const ghIn = path.join(baseDir, 'public', 'audio', 'golden hour', 'gh' + i + '.wav');
-  const ghOut1 = path.join(baseDir, 'public', 'audio', 'golden-hour', 'gh' + i + '.wav');
-  const ghOut2 = path.join(baseDir, 'public', 'audio', 'golden hour', 'gh' + i + '.wav');
-  convert32to16Wav(ghIn, ghOut1);
-  convert32to16Wav(ghIn, ghOut2);
+  const ghPath = path.join(baseDir, 'public', 'audio', 'golden-hour', 'gh' + i + '.wav');
+  convert32to16Wav(ghPath, ghPath);
 }
 
 const temp16 = path.join(baseDir, 'public', 'audio', 'golden-hour', 'gh1-16.wav');
