@@ -63,6 +63,16 @@ const Navbar = ({ onOpenResume, isBackgroundSoundOn, onToggleBackgroundSound, is
     }
   }, [location.pathname, propVisible]);
 
+  // Lock background page scroll while mobile navigation drawer is open
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [mobileMenuOpen]);
+
   const handleNavClick = (path) => {
     sound.playLensClick();
     navigate(path);
@@ -78,27 +88,27 @@ const Navbar = ({ onOpenResume, isBackgroundSoundOn, onToggleBackgroundSound, is
             ? 'translate-y-0'
             : '-translate-y-full shadow-none pointer-events-none'
         } ${
-          scrolled ? 'py-3 bg-black/85 backdrop-blur-xl border-b border-white/10 shadow-2xl' : 'py-5 bg-transparent'
+          scrolled ? 'py-2.5 sm:py-3 bg-black/85 backdrop-blur-xl border-b border-white/10 shadow-2xl' : 'py-3.5 sm:py-5 bg-transparent'
         }`}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
+        <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 flex items-center justify-between gap-2">
 
           {/* Brand Mark / Film Identity */}
           <button
             onClick={() => handleNavClick('/')}
             onMouseEnter={() => sound.playHover()}
-            className="flex items-center gap-3 group text-left focus:outline-none transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-102"
+            className="flex items-center gap-2.5 sm:gap-3 group text-left focus:outline-none transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-102 min-h-[40px] min-w-0"
             data-cursor="HOME"
           >
-            <div className="w-8 h-8 rounded-lg bg-zinc-900 border border-cyan-500/30 flex items-center justify-center group-hover:border-cyan-400 group-hover:shadow-[0_0_15px_rgba(56,189,248,0.35)] transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]">
+            <div className="w-8 h-8 rounded-lg bg-zinc-900 border border-cyan-500/30 flex items-center justify-center shrink-0 group-hover:border-cyan-400 group-hover:shadow-[0_0_15px_rgba(56,189,248,0.35)] transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]">
               <Disc className="w-4 h-4 text-cyan-400 animate-spin-slow group-hover:text-cyan-300 transition-colors duration-300" />
             </div>
-            <div>
+            <div className="min-w-0">
               <div className="font-syne font-bold text-sm tracking-wider text-white flex items-center gap-1.5 transition-colors duration-300 group-hover:text-cyan-200">
-                RITIK SONI
-                <span className="inline-block w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
+                <span className="truncate">RITIK SONI</span>
+                <span className="inline-block w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse shrink-0" />
               </div>
-              <div className="text-[9px] sm:text-[10px] tracking-wider sm:tracking-widest text-zinc-400 font-mono transition-colors duration-300 group-hover:text-zinc-300 whitespace-nowrap">
+              <div className="text-[8.5px] sm:text-[10px] tracking-wider sm:tracking-widest text-zinc-400 font-mono transition-colors duration-300 group-hover:text-zinc-300 truncate">
                 CONTENT CREATOR • VIDEO EDITOR • SMM
               </div>
             </div>

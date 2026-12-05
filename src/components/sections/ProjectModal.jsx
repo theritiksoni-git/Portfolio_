@@ -69,12 +69,12 @@ const ProjectModal = ({ project, allProjects, onClose, onSelectNext }) => {
                   onMouseEnter={() => sound.playHover()}
                   data-cursor="PREV"
                   aria-label="Previous project"
-                  className="p-1 sm:p-1.5 rounded-full hover:bg-white/10 text-zinc-400 hover:text-white transition-colors"
+                  className="p-2 sm:p-1.5 rounded-full hover:bg-white/10 text-zinc-400 hover:text-white transition-colors"
                   title="Previous Project [←]"
                 >
-                  <ChevronLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                  <ChevronLeft className="w-4 h-4" />
                 </button>
-                <span className="font-mono text-[9px] sm:text-[10px] text-zinc-500 px-1">
+                <span className="font-mono text-[10px] text-zinc-400 px-1.5">
                   {currentIndex + 1}/{totalCount}
                 </span>
                 <button
@@ -83,10 +83,10 @@ const ProjectModal = ({ project, allProjects, onClose, onSelectNext }) => {
                   onMouseEnter={() => sound.playHover()}
                   data-cursor="NEXT"
                   aria-label="Next project"
-                  className="p-1 sm:p-1.5 rounded-full hover:bg-white/10 text-zinc-400 hover:text-white transition-colors"
+                  className="p-2 sm:p-1.5 rounded-full hover:bg-white/10 text-zinc-400 hover:text-white transition-colors"
                   title="Next Project [→]"
                 >
-                  <ChevronRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                  <ChevronRight className="w-4 h-4" />
                 </button>
               </div>
             )}

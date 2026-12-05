@@ -3830,8 +3830,18 @@ body {
   .mg-coat-spin-rev,
   .mg-float-slow,
   .mg-sheen-sweep,
-  .mg-tracker-float,
-  .mg-stereo-bar {
-    animation: none !important;
+    .mg-tracker-float,
+    .mg-stereo-bar {
+      animation: none !important;
+    }
+}
+
+/* Mobile Touch Ergonomics: eliminate 300ms tap delay and blue highlight flash */
+@media (hover: none) and (pointer: coarse) {
+  a,
+  button,
+  [role="button"] {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
   }
 }

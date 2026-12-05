@@ -1,14 +1,19 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Film } from 'lucide-react';
 import sound from '../../utils/SoundEngine';
 
 const ViewportHUD = ({ activeSection, isLetterbox, onToggleLetterbox, isNavbarVisible = true }) => {
-  const [timecode, setTimecode] = useState('00:00:00:00');
+  const timecodeRef = useRef(null);
 
   useEffect(() => {
     let frame = 0;
-    const interval = setInterval(() => {
-      frame++;
+    const isNarrowViewport = typeof window !== 'undefined' && window.innerWidth < 768;
+    const stepMs = isNarrowViewport ? 1000 / 12 : 1000 / 24;
+    const frameStep = isNarrowViewport ? 2 : 1;
+
+    const tick = () => {
+      if (document.hidden || !timecodeRef.current) return;
+      frame += frameStep;
       const totalSeconds = Math.floor(frame / 24);
       const frames = frame % 24;
       const seconds = totalSeconds % 60;
@@ -16,9 +21,10 @@ const ViewportHUD = ({ activeSection, isLetterbox, onToggleLetterbox, isNavbarVi
       const hours = Math.floor(totalSeconds / 3600);
 
       const pad = (n) => String(n).padStart(2, '0');
-      setTimecode(`${pad(hours)}:${pad(minutes)}:${pad(seconds)}:${pad(frames)}`);
-    }, 1000 / 24);
+      timecodeRef.current.textContent = `${pad(hours)}:${pad(minutes)}:${pad(seconds)}:${pad(frames)}`;
+    };
 
+    const interval = setInterval(tick, stepMs);
     return () => clearInterval(interval);
   }, []);
 
@@ -37,7 +43,7 @@ const ViewportHUD = ({ activeSection, isLetterbox, onToggleLetterbox, isNavbarVi
       {/* Cinematic Viewfinder HUD Overlay */}
       <div
         id="viewport-hud"
-        className="viewport-hud no-print pointer-events-none fixed inset-0 z-30 flex flex-col justify-between px-3 pt-20 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] sm:px-5 sm:pt-24 sm:pb-5 select-none opacity-45 hover:opacity-80 transition-opacity duration-500"
+        className="viewport-hud no-print pointer-events-none fixed inset-0 z-30 flex flex-col justify-between px-3.5 pt-[4.5rem] pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] sm:px-5 sm:pt-24 sm:pb-5 select-none opacity-60 sm:opacity-45 hover:opacity-80 transition-opacity duration-500"
       >
 
         {/* Top Viewfinder Metadata */}
@@ -69,14 +75,17 @@ const ViewportHUD = ({ activeSection, isLetterbox, onToggleLetterbox, isNavbarVi
           {/* SMPTE Running Timecode */}
           <div className="flex items-center gap-2">
             <span className="hidden sm:inline text-zinc-600">TC</span>
-            <span className="px-2 py-0.5 rounded bg-zinc-950/80 border border-white/5 text-cyan-400/90 font-bold tracking-widest">
-              {timecode}
+            <span
+              ref={timecodeRef}
+              className="px-2 py-0.5 rounded bg-zinc-950/80 border border-white/5 text-cyan-400/90 font-bold tracking-widest"
+            >
+              00:00:00:00
             </span>
           </div>
         </div>
 
-        {/* Bottom Viewfinder Controls */}
-        <div className="flex items-center justify-between text-[10px] font-mono tracking-widest text-zinc-400">
+        {/* Bottom Viewfinder Controls (desktop & tablet only so mobile content stays unobstructed) */}
+        <div className="hidden sm:flex items-center justify-between text-[10px] font-mono tracking-widest text-zinc-400">
 
           {/* Active Scene Code */}
           <div className="flex items-center gap-2">

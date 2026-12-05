@@ -397,7 +397,7 @@ const ExperienceSection = () => {
                   type="button"
                   onClick={handleToggleLut}
                   title={`Toggle Color Profile (Currently: ${selectedExperience.lutName})`}
-                  className={`flex items-center gap-1 px-1.5 sm:px-2 py-0.5 rounded border text-[9px] transition-all ${
+                  className={`flex items-center gap-1 min-h-[30px] sm:min-h-0 px-2.5 py-1 sm:py-0.5 rounded border text-[9px] transition-all ${
                     lutMode === 'graded'
                       ? 'bg-cyan-950/60 border-cyan-500/40 text-cyan-300 shadow-[0_0_8px_rgba(56,189,248,0.25)]'
                       : 'bg-zinc-900/90 border-amber-500/40 text-amber-300'
@@ -430,7 +430,7 @@ const ExperienceSection = () => {
                     setIsVideoMuted((prev) => !prev);
                   }}
                   title={isVideoMuted ? 'Unmute Live Video Audio' : 'Mute Video Audio'}
-                  className={`flex items-center gap-1 px-1.5 sm:px-2 py-0.5 rounded border text-[9px] transition-all font-mono font-bold ${
+                  className={`flex items-center gap-1 min-h-[30px] sm:min-h-0 px-2.5 py-1 sm:py-0.5 rounded border text-[9px] transition-all font-mono font-bold ${
                     !isVideoMuted
                       ? 'bg-emerald-950/80 border-emerald-400 text-emerald-300 shadow-[0_0_10px_rgba(52,211,153,0.35)]'
                       : 'bg-zinc-900/80 border-white/10 text-zinc-400 hover:text-white'

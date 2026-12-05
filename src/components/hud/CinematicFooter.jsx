@@ -117,7 +117,7 @@ const CinematicFooter = ({ onOpenResume }) => {
                     key={item.path}
                     onClick={() => handleNav(item.path)}
                     onMouseEnter={() => sound.playHover()}
-                    className={`text-left py-1 px-2 rounded-md transition-colors flex items-center gap-1.5 ${
+                    className={`text-left min-h-[38px] sm:min-h-0 py-2 sm:py-1 px-2.5 rounded-md transition-colors flex items-center gap-1.5 ${
                       isActive
                         ? 'text-cyan-400 bg-cyan-950/40 font-semibold border border-cyan-500/30'
                         : 'text-zinc-400 hover:text-white hover:bg-white/5'
@@ -145,7 +145,7 @@ const CinematicFooter = ({ onOpenResume }) => {
                 }}
                 onMouseEnter={() => sound.playHover()}
                 data-cursor="RESUME"
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-cyan-950/40 border border-cyan-500/50 hover:border-cyan-400 text-cyan-300 hover:text-white text-xs font-mono font-semibold tracking-wider uppercase shadow-[0_0_15px_rgba(56,189,248,0.25)] hover:shadow-[0_0_22px_rgba(56,189,248,0.5)] transition-all duration-300"
+                className="inline-flex items-center gap-1.5 min-h-[40px] sm:min-h-0 px-4 py-2 sm:px-3.5 sm:py-1.5 rounded-full bg-cyan-950/40 border border-cyan-500/50 hover:border-cyan-400 text-cyan-300 hover:text-white text-xs font-mono font-semibold tracking-wider uppercase shadow-[0_0_15px_rgba(56,189,248,0.25)] hover:shadow-[0_0_22px_rgba(56,189,248,0.5)] transition-all duration-300"
               >
                 <FileText className="w-3.5 h-3.5 text-cyan-400" />
                 <span>RESUME (PDF)</span>
@@ -155,7 +155,7 @@ const CinematicFooter = ({ onOpenResume }) => {
                 onClick={handleScrollTop}
                 onMouseEnter={() => sound.playHover()}
                 data-cursor="TOP"
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-zinc-900 border border-white/10 hover:border-zinc-700 text-zinc-400 hover:text-zinc-200 text-xs font-mono tracking-wider uppercase transition-all duration-300"
+                className="inline-flex items-center gap-1 min-h-[40px] sm:min-h-0 px-3.5 py-2 sm:px-3 sm:py-1.5 rounded-full bg-zinc-900 border border-white/10 hover:border-zinc-700 text-zinc-400 hover:text-zinc-200 text-xs font-mono tracking-wider uppercase transition-all duration-300"
               >
                 <span>TOP</span>
                 <ArrowUp className="w-3 h-3 text-cyan-400" />
@@ -163,7 +163,7 @@ const CinematicFooter = ({ onOpenResume }) => {
             </div>
 
             {/* Social Icons */}
-            <div className="flex items-center gap-2 pt-2">
+            <div className="flex items-center gap-2.5 pt-2">
               {activeSocials.map((s, idx) => (
                 <a
                   key={s.id || s.platform || s.name || idx}
@@ -172,7 +172,7 @@ const CinematicFooter = ({ onOpenResume }) => {
                   rel="noopener noreferrer"
                   aria-label={s.platform || s.name}
                   onMouseEnter={() => sound.playHover()}
-                  className="w-8 h-8 rounded-lg bg-zinc-900 border border-white/10 flex items-center justify-center text-zinc-400 hover:text-cyan-300 hover:border-cyan-500/40 hover:scale-105 transition-all duration-300"
+                  className="w-10 h-10 sm:w-8 sm:h-8 rounded-lg bg-zinc-900 border border-white/10 flex items-center justify-center text-zinc-400 hover:text-cyan-300 hover:border-cyan-500/40 hover:scale-105 transition-all duration-300"
                 >
                   {renderSocialIcon(s.platform || s.name)}
                 </a>
@@ -193,7 +193,7 @@ const CinematicFooter = ({ onOpenResume }) => {
             <button
               onClick={() => handleNav('/privacy')}
               onMouseEnter={() => sound.playHover()}
-              className="text-zinc-400 hover:text-cyan-300 underline underline-offset-4 decoration-white/15 hover:decoration-cyan-400 transition-colors"
+              className="py-1.5 sm:py-0 text-zinc-400 hover:text-cyan-300 underline underline-offset-4 decoration-white/15 hover:decoration-cyan-400 transition-colors"
             >
               PRIVACY POLICY
             </button>
@@ -201,13 +201,13 @@ const CinematicFooter = ({ onOpenResume }) => {
             <button
               onClick={() => handleNav('/terms')}
               onMouseEnter={() => sound.playHover()}
-              className="text-zinc-400 hover:text-cyan-300 underline underline-offset-4 decoration-white/15 hover:decoration-cyan-400 transition-colors"
+              className="py-1.5 sm:py-0 text-zinc-400 hover:text-cyan-300 underline underline-offset-4 decoration-white/15 hover:decoration-cyan-400 transition-colors"
             >
               TERMS & CONDITIONS
             </button>
           </div>
 
-          <div className="flex items-center gap-3 text-zinc-400">
+          <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-zinc-400 text-[10px] sm:text-[11px]">
             <span>24.00 FPS MASTER</span>
             <span>•</span>
             <span>4K DCI CINEMA</span>

@@ -32,22 +32,22 @@ const HeroSection = ({ onExploreWork, onExploreAbout, onPlayReel }) => {
   return (
     <section
       id="home"
-      className="relative min-h-screen flex flex-col justify-between px-4 sm:px-6 lg:px-12 pt-28 pb-10 overflow-hidden select-none"
+      className="relative min-h-screen flex flex-col justify-between px-4 sm:px-6 lg:px-12 pt-24 sm:pt-28 pb-8 sm:pb-10 overflow-hidden select-none"
     >
       {/* Background Soft Atmospheric Radiance */}
-      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[350px] bg-cyan-500/10 rounded-full blur-[150px] pointer-events-none" />
+      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[320px] sm:w-[700px] h-[220px] sm:h-[350px] bg-cyan-500/10 rounded-full blur-[64px] sm:blur-[150px] pointer-events-none" />
 
       {/* Main Grid Container: The Cinema Portal & Editorial Split */}
-      <div className="relative z-10 max-w-7xl mx-auto w-full my-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+      <div className="relative z-10 max-w-7xl mx-auto w-full my-auto grid grid-cols-1 lg:grid-cols-12 gap-7 sm:gap-8 lg:gap-12 items-center">
         
         {/* Left Column (Col Span 7): Identity, Narrative & Actions */}
         <div className="lg:col-span-7 flex flex-col items-start text-left">
           
           {/* Production Slate Header Pill */}
-          <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-zinc-950/85 border border-white/10 text-zinc-300 font-mono text-[11px] sm:text-xs tracking-widest uppercase mb-4 backdrop-blur-md">
-            <span className="w-2 h-2 rounded-full bg-cyan-400" />
-            <span className="text-zinc-500 font-bold">PRODUCTION SLATE //</span>
-            <span className="text-cyan-300">SCENE 01 • 24 FPS • 4K DCI</span>
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-zinc-950/85 border border-white/10 text-zinc-300 font-mono text-[9.5px] sm:text-xs tracking-[0.12em] sm:tracking-widest uppercase mb-4 backdrop-blur-md max-w-full whitespace-nowrap">
+            <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-cyan-400 shrink-0" />
+            <span className="text-zinc-400 font-bold shrink-0">{'SLATE //'}</span>
+            <span className="text-cyan-300 truncate">SCENE 01 • 24 FPS • 4K DCI</span>
           </div>
 
           {/* Hero Name Typography with Retro CRT Television Effect Strictly on Text */}
@@ -122,16 +122,16 @@ const HeroSection = ({ onExploreWork, onExploreAbout, onPlayReel }) => {
             </button>
           </div>
 
-          {/* Quick Credibility Metrics (Clean, Box-Free, Single Line Telemetry) */}
-          <div className="mt-8 flex items-center flex-nowrap whitespace-nowrap overflow-x-auto no-scrollbar gap-x-2 sm:gap-x-2.5 pt-6 border-t border-white/10 font-mono text-[9px] sm:text-[10px] w-full select-none cursor-default">
+          {/* Quick Credibility Metrics (2x2 clean grid on mobile, single-line strip on desktop) */}
+          <div className="mt-7 sm:mt-8 grid grid-cols-2 gap-x-4 gap-y-2.5 sm:flex sm:items-center sm:flex-nowrap sm:whitespace-nowrap sm:gap-x-2.5 pt-5 sm:pt-6 border-t border-white/10 font-mono text-[10px] w-full select-none cursor-default">
             {metrics.map((m, idx) => (
               <React.Fragment key={idx}>
-                <div className="inline-flex items-center gap-1.5 shrink-0">
-                  <span className="text-cyan-400 font-medium">{m.val}</span>
-                  <span className="text-zinc-300 font-normal uppercase">{m.label}</span>
+                <div className="inline-flex items-center gap-1.5 shrink-0 min-w-0">
+                  <span className="text-cyan-400 font-semibold shrink-0">{m.val}</span>
+                  <span className="text-zinc-300 font-normal uppercase truncate sm:overflow-visible">{m.label}</span>
                 </div>
                 {idx < metrics.length - 1 && (
-                  <span className="text-zinc-500 text-[9px] shrink-0 select-none">•</span>
+                  <span className="hidden sm:inline text-zinc-500 text-[9px] shrink-0 select-none">•</span>
                 )}
               </React.Fragment>
             ))}
@@ -247,7 +247,7 @@ const HeroSection = ({ onExploreWork, onExploreAbout, onPlayReel }) => {
             onExploreWork();
           }}
           onMouseEnter={() => sound.playHover()}
-          className="group mt-4 flex items-center gap-2 sm:gap-2.5 text-zinc-400 hover:text-cyan-300 transition-colors focus:outline-none cursor-pointer"
+          className="group mt-4 min-h-[44px] px-4 flex items-center gap-2 sm:gap-2.5 text-zinc-400 hover:text-cyan-300 transition-colors focus:outline-none cursor-pointer"
           data-cursor="DISCOVER"
         >
           <span className="text-[11px] sm:text-xs font-mono tracking-[0.2em] uppercase font-medium">DISCOVER PORTFOLIO</span>

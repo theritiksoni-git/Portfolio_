@@ -14,12 +14,12 @@ const WorkPage = ({ onSelectProject, onOpenTheaterArchive }) => {
     : 'Arentech, Reliance, Red Bull, and Vishwa Vinayak Group';
 
   return (
-    <div className="pt-28 sm:pt-32 pb-20 cinematic-page-enter">
+    <div className="pt-24 sm:pt-32 pb-16 sm:pb-20 cinematic-page-enter">
       {/* Dedicated Page Hero Banner */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-4">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-950/40 border border-cyan-500/30 text-cyan-300 font-mono text-[11px] tracking-widest uppercase mb-3">
-          <Film className="w-3.5 h-3.5 text-cyan-400" />
-          <span>SCENE 03 // PRODUCTION REPERTOIRE • DIRECTED & EDITED</span>
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-950/40 border border-cyan-500/30 text-cyan-300 font-mono text-[10px] sm:text-[11px] tracking-wider sm:tracking-widest uppercase mb-3 max-w-full">
+          <Film className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+          <span className="truncate sm:whitespace-normal">{'SCENE 03 // PRODUCTION REPERTOIRE • DIRECTED & EDITED'}</span>
         </div>
         <h1 className="font-syne text-4xl sm:text-5xl lg:text-6xl font-extrabold uppercase text-white tracking-tight">
           CINEMATIC{' '}

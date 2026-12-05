@@ -29,8 +29,8 @@ const HomePage = ({ onSelectProject, onOpenResume }) => {
       />
 
       {/* 2. Curated Featured Master Cuts (3 Projects) */}
-      <section className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 py-20 border-t border-white/10">
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
+      <section className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 py-14 sm:py-20 border-t border-white/10">
+        <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 sm:mb-12 gap-4">
           <div>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-950/40 border border-cyan-500/30 text-cyan-300 font-mono text-[11px] tracking-widest uppercase mb-3">
               <Sparkles className="w-3 h-3 text-cyan-400" />
@@ -48,7 +48,7 @@ const HomePage = ({ onSelectProject, onOpenResume }) => {
               navigate('/work');
             }}
             onMouseEnter={() => sound.playHover()}
-            className="group inline-flex items-center gap-2 text-xs font-mono tracking-wider text-cyan-400 hover:text-cyan-300 transition-colors uppercase"
+            className="group inline-flex items-center gap-2 min-h-[40px] py-2 text-xs font-mono tracking-wider text-cyan-400 hover:text-cyan-300 transition-colors uppercase self-start md:self-auto"
             data-cursor="ALL WORKS"
           >
             <span>VIEW COMPLETE VAULT ({projects.length} FILMS)</span>
@@ -143,8 +143,8 @@ const HomePage = ({ onSelectProject, onOpenResume }) => {
       </section>
 
       {/* 3. Director Profile Briefing & Teaser */}
-      <section className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 py-16 border-t border-white/10">
-        <div className="rounded-3xl bg-gradient-to-br from-zinc-900/90 via-zinc-950 to-black border border-white/10 p-8 sm:p-12 lg:p-14 relative overflow-hidden backdrop-blur-xl">
+      <section className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 py-12 sm:py-16 border-t border-white/10">
+        <div className="rounded-3xl bg-gradient-to-br from-zinc-900/90 via-zinc-950 to-black border border-white/10 p-6 sm:p-12 lg:p-14 relative overflow-hidden backdrop-blur-xl">
           {/* Subtle Accent Glow */}
           <div className="absolute top-0 right-0 w-96 h-96 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
 

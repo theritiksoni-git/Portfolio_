@@ -242,8 +242,8 @@ const ProcessSection = ({ isStandalonePage = true }) => {
       className={`${isStandalonePage ? 'pt-4 sm:pt-6 pb-16' : 'py-20 sm:py-28'} px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto relative`}
     >
       {/* Top Minimal Scrub Bar */}
-      <div className="flex items-center justify-between border-b border-white/10 pb-3.5 mb-8 sm:mb-12 font-mono text-[11px]">
-        <div className="flex items-center gap-4 sm:gap-6 overflow-x-auto no-scrollbar">
+      <div className="flex items-center justify-between border-b border-white/10 pb-2.5 sm:pb-3.5 mb-7 sm:mb-12 font-mono text-[11px]">
+        <div className="flex items-center gap-4 sm:gap-6 overflow-x-auto no-scrollbar pr-6 sm:pr-0 w-full sm:w-auto">
           {PROCESS_STEPS.map((s, idx) => {
             const isActive = idx === activeStepIndex;
             return (
@@ -252,7 +252,7 @@ const ProcessSection = ({ isStandalonePage = true }) => {
                 type="button"
                 onClick={() => scrollToStage(idx)}
                 onMouseEnter={() => sound.playHover()}
-                className={`relative pb-2 transition-colors whitespace-nowrap tracking-wider cursor-pointer ${
+                className={`relative min-h-[38px] sm:min-h-0 py-2 sm:py-0 sm:pb-2 px-1 sm:px-0 transition-colors whitespace-nowrap tracking-wider cursor-pointer shrink-0 ${
                   isActive ? 'text-white font-bold' : 'text-zinc-500 hover:text-zinc-300'
                 }`}
               >
@@ -276,8 +276,8 @@ const ProcessSection = ({ isStandalonePage = true }) => {
       {/* Main Split: Left Scroll-Driven Editorial Timeline (6 Cols) + Right Interactive Stage (6 Cols) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start relative">
         {/* LEFT COLUMN */}
-        <div className="lg:col-span-6 relative pl-10 sm:pl-12 pb-20 lg:pb-48">
-          <div ref={timelineContainerRef} className="relative space-y-20 sm:space-y-28 pt-2">
+        <div className="lg:col-span-6 relative pl-10 sm:pl-12 pb-10 sm:pb-20 lg:pb-48">
+          <div ref={timelineContainerRef} className="relative space-y-14 sm:space-y-28 pt-2">
             {/* Exact Icon-to-Icon Vertical Track & Neon Scroll Beam */}
             <div
               className="absolute -left-[26px] sm:-left-[32px] w-px bg-white/10 z-0"

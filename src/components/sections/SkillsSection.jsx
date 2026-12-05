@@ -215,7 +215,7 @@ const SkillsSection = ({ isStandalonePage = false }) => {
                               setActiveSpecIndex(sIdx);
                             }}
                             onMouseEnter={() => setActiveSpecIndex(sIdx)}
-                            className={`px-2.5 py-1 border font-mono text-[10px] transition-colors cursor-pointer ${
+                            className={`min-h-[36px] sm:min-h-0 px-2.5 py-1.5 sm:py-1 border font-mono text-[10px] transition-colors cursor-pointer text-left ${
                               isChipActive
                                 ? 'text-white bg-white/[0.08]'
                                 : 'text-zinc-400 border-white/10 hover:text-zinc-200 hover:border-white/25'
@@ -281,7 +281,7 @@ const SkillsSection = ({ isStandalonePage = false }) => {
                       setActiveDisciplineFilter(cat.id);
                     }}
                     onMouseEnter={() => sound.playHover()}
-                    className={`transition-colors cursor-pointer focus:outline-none ${
+                    className={`min-h-[38px] sm:min-h-0 py-1.5 sm:py-0 transition-colors cursor-pointer focus:outline-none ${
                       isCat ? 'text-cyan-300 font-bold' : 'text-zinc-500 hover:text-zinc-200'
                     }`}
                   >

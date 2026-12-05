@@ -329,18 +329,18 @@ const ContactSection = ({ onOpenResume, isStandalonePage = false }) => {
     <section id="contact" className={`relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 ${isStandalonePage ? 'py-4 sm:py-6' : 'py-20 sm:py-28'}`}>
 
       {/* Unified Section Header */}
-      <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-950/40 border border-cyan-500/30 text-cyan-300 font-mono text-xs tracking-widest uppercase mb-4 shadow-[0_0_15px_rgba(6,182,212,0.15)]">
-          <Send className="w-3.5 h-3.5 text-cyan-400" />
-          <span>SCENE 06 // PRODUCTION TERMINAL • DIRECT TRANSMISSION</span>
+      <div className="text-center max-w-3xl mx-auto mb-8 sm:mb-16">
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-950/40 border border-cyan-500/30 text-cyan-300 font-mono text-[10px] sm:text-xs tracking-wider sm:tracking-widest uppercase mb-4 shadow-[0_0_15px_rgba(6,182,212,0.15)] max-w-full">
+          <Send className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+          <span className="truncate sm:whitespace-normal">{'SCENE 06 // PRODUCTION TERMINAL • DIRECT TRANSMISSION'}</span>
         </div>
-        <h1 className="font-syne font-extrabold text-3xl sm:text-5xl lg:text-6xl text-white tracking-tight uppercase leading-tight">
+        <h1 className="font-syne font-extrabold text-[26px] sm:text-5xl lg:text-6xl text-white tracking-tight uppercase leading-[1.12] sm:leading-tight">
           HAVE A STORY TO TELL? <br />
           <span className="bg-gradient-to-r from-cyan-400 via-sky-300 to-blue-500 bg-clip-text text-transparent">
             LET'S MAKE SOMETHING WORTH WATCHING.
           </span>
         </h1>
-        <p className="mt-4 text-zinc-400 text-sm sm:text-base font-light max-w-2xl mx-auto leading-relaxed">
+        <p className="mt-3 sm:mt-4 text-zinc-400 text-sm sm:text-base font-light max-w-2xl mx-auto leading-relaxed">
           Available for full-time executive production roles, corporate video commissions, and high-impact freelance creative projects. All messages transmit directly to Ritik's priority terminal.
         </p>
       </div>

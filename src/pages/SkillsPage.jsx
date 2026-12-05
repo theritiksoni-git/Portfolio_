@@ -8,7 +8,7 @@ const SkillsPage = () => {
   const navigate = useNavigate();
 
   return (
-    <div className="pt-28 sm:pt-32 pb-20 cinematic-page-enter">
+    <div className="pt-24 sm:pt-32 pb-16 sm:pb-20 cinematic-page-enter">
       <SkillsSection isStandalonePage={true} />
 
       {/* Clean Next Scene Transition */}
