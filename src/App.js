@@ -148,7 +148,7 @@ function ExperienceShell({ isBackgroundSoundOn, onToggleBackgroundSound }) {
 
   return (
     <WebGLFallback>
-      <div className="app-shell relative min-h-screen bg-[#050608] text-white selection:bg-cyan-500/30 selection:text-cyan-200 overflow-x-hidden">
+      <div className="app-shell relative min-h-screen bg-[#050608] text-white selection:bg-cyan-500/30 selection:text-cyan-200 overflow-x-clip">
         {/* Scroll Position Reset On Route Change */}
         <ScrollToTop />
 

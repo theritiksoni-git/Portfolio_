@@ -145,10 +145,11 @@ class SoundEngine {
       '/audio/golden-hour/gh5.wav',
       '/audio/golden-hour/gh6.wav',
     ];
-    this._goldenHourVolume = 0.16; // Balanced volume (~50% reduction from 0.35, harmonizing with 0.18 soundtrack)
+    this._goldenHourVolume = 0.28; // Warm, audible chime volume harmonized with 0.18 soundtrack
     this._goldenHourBuffers = [];
     this._goldenHourArrayBuffers = [];
     this._goldenHourBlobUrls = [];
+    this._activeGhElements = new Set();
     this._lastGhIndex = -1;
     this._lastGhTime = 0;
     this._currentGhSource = null;
@@ -174,8 +175,9 @@ class SoundEngine {
     this.playMajAScrollNote = this.playGearScroll;
     this.playCinematicScroll = this.playGearScroll;
 
-    // Eagerly pre-cache and load Golden Hour sounds into persistent browser cache on startup
+    // Eagerly attach interaction listeners & pre-cache Golden Hour sounds on startup
     if (typeof window !== 'undefined') {
+      this._attachLifecycleListeners();
       setTimeout(() => {
         this.preloadGoldenHour().catch(() => {});
       }, 0);
@@ -237,7 +239,13 @@ class SoundEngine {
     }
 
     if (this.ctx && this.ctx.state === 'suspended') {
-      this.ctx.resume().catch(() => {});
+      const hasUserActivation =
+        typeof navigator !== 'undefined' && navigator.userActivation
+          ? navigator.userActivation.isActive
+          : false;
+      if (hasUserActivation) {
+        this.ctx.resume().catch(() => {});
+      }
     }
 
     // Decode any pre-cached ArrayBuffers into Web Audio AudioBuffers immediately
@@ -348,6 +356,13 @@ class SoundEngine {
     });
   }
 
+  _isValidWavBuffer(arrayBuffer) {
+    if (!arrayBuffer || arrayBuffer.byteLength <= 44) return false;
+    const view = new Uint8Array(arrayBuffer, 0, 4);
+    // Check ASCII 'RIFF' header so corrupt/HTML SPA fallback responses are never cached
+    return view[0] === 0x52 && view[1] === 0x49 && view[2] === 0x46 && view[3] === 0x46;
+  }
+
   async preloadGoldenHour() {
     if (typeof window === 'undefined') return;
     if (this._isPreloadingGh) return;
@@ -375,7 +390,12 @@ class SoundEngine {
           try {
             const cachedRes = await cacheStorage.match(url);
             if (cachedRes) {
-              arrayBuffer = await cachedRes.arrayBuffer();
+              const candidate = await cachedRes.arrayBuffer();
+              if (this._isValidWavBuffer(candidate)) {
+                arrayBuffer = candidate;
+              } else {
+                await cacheStorage.delete(url).catch(() => {});
+              }
             }
           } catch (e) {}
         }
@@ -384,13 +404,17 @@ class SoundEngine {
         if (!arrayBuffer) {
           try {
             const res = await fetch(url, { cache: 'force-cache' });
-            if (res.ok) {
-              if (cacheStorage) {
-                try {
-                  await cacheStorage.put(url, res.clone());
-                } catch (e) {}
+            const contentType = res.headers?.get('content-type') || '';
+            if (res.ok && !contentType.includes('text/html')) {
+              const candidate = await res.clone().arrayBuffer();
+              if (this._isValidWavBuffer(candidate)) {
+                arrayBuffer = candidate;
+                if (cacheStorage) {
+                  try {
+                    await cacheStorage.put(url, res);
+                  } catch (e) {}
+                }
               }
-              arrayBuffer = await res.arrayBuffer();
             }
           } catch (e) {}
         }
@@ -427,32 +451,68 @@ class SoundEngine {
     }
   }
 
-  _playGhBuffer(buffer, clientX) {
-    if (!this.ctx || !buffer) return;
-    if (this.ctx.state === 'suspended') {
-      this.ctx.resume().catch(() => {});
-    }
+  _playGhFallbackElement(idx) {
+    const src = (this._goldenHourBlobUrls && this._goldenHourBlobUrls[idx]) || this._goldenHourUrls[idx];
+    if (!src) return;
     try {
-      const src = this.ctx.createBufferSource();
-      src.buffer = buffer;
-
-      const gain = this.ctx.createGain();
-      gain.gain.setValueAtTime(this._goldenHourVolume, this.ctx.currentTime);
-
-      if (clientX !== undefined && this.ctx.createStereoPanner) {
-        const panner = this.ctx.createStereoPanner();
-        const norm = (clientX / (window.innerWidth || 1)) * 2 - 1;
-        panner.pan.value = Math.max(-0.75, Math.min(0.75, norm));
-        src.connect(gain);
-        gain.connect(panner);
-        panner.connect(this.sfxBus || this.masterGain || this.ctx.destination);
-      } else {
-        src.connect(gain);
-        gain.connect(this.sfxBus || this.masterGain || this.ctx.destination);
+      const chime = new Audio(src);
+      chime.volume = this._goldenHourVolume;
+      this._activeGhElements.add(chime);
+      const cleanup = () => this._activeGhElements.delete(chime);
+      chime.addEventListener('ended', cleanup, { once: true });
+      chime.addEventListener('error', cleanup, { once: true });
+      const p = chime.play();
+      if (p !== undefined) {
+        p.catch(cleanup);
       }
-
-      src.start(0);
     } catch (e) {}
+  }
+
+  _playGhBuffer(buffer, clientX, fallbackIdx) {
+    if (!this.ctx || !buffer) return;
+
+    const startSource = () => {
+      try {
+        const src = this.ctx.createBufferSource();
+        src.buffer = buffer;
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(this._goldenHourVolume, this.ctx.currentTime);
+
+        if (clientX !== undefined && this.ctx.createStereoPanner) {
+          const panner = this.ctx.createStereoPanner();
+          const norm = (clientX / (window.innerWidth || 1)) * 2 - 1;
+          panner.pan.value = Math.max(-0.75, Math.min(0.75, norm));
+          src.connect(gain);
+          gain.connect(panner);
+          panner.connect(this.sfxBus || this.masterGain || this.ctx.destination);
+        } else {
+          src.connect(gain);
+          gain.connect(this.sfxBus || this.masterGain || this.ctx.destination);
+        }
+
+        src.start(0);
+      } catch (e) {
+        if (fallbackIdx !== undefined) this._playGhFallbackElement(fallbackIdx);
+      }
+    };
+
+    if (this.ctx.state === 'suspended') {
+      this.ctx.resume()
+        .then(() => {
+          if (this.ctx.state === 'running') {
+            startSource();
+          } else if (fallbackIdx !== undefined) {
+            this._playGhFallbackElement(fallbackIdx);
+          }
+        })
+        .catch(() => {
+          if (fallbackIdx !== undefined) this._playGhFallbackElement(fallbackIdx);
+        });
+      return;
+    }
+
+    startSource();
   }
 
   // ── 2. The Movie Score Progressive Chunk Streaming ──────────────────────────
@@ -688,10 +748,13 @@ class SoundEngine {
   playGoldenHour(clientX) {
     if (this.isMuted || this._isAdminPage()) return;
     const now = Date.now();
-    if (now - this._lastGhTime < 40) return;
+    if (now - this._lastGhTime < 60) return;
     this._lastGhTime = now;
 
     this.initContext();
+    if (this.ctx && this.ctx.state === 'suspended') {
+      this.ctx.resume().catch(() => {});
+    }
 
     const total = this._goldenHourUrls.length;
     let nextIdx = Math.floor(Math.random() * total);
@@ -704,34 +767,14 @@ class SoundEngine {
       this.preloadGoldenHour().catch(() => {});
     }
 
-    // 1. Instant zero-latency playback via decoded Web Audio buffer if ready (0ms, 0 network requests)
+    // 1. Instant zero-latency playback via decoded Web Audio buffer if ready
     if (this.ctx && this._goldenHourBuffers && this._goldenHourBuffers[nextIdx]) {
-      this._playGhBuffer(this._goldenHourBuffers[nextIdx], clientX);
+      this._playGhBuffer(this._goldenHourBuffers[nextIdx], clientX, nextIdx);
       return;
     }
 
-    // 2. Immediate playback via cached Blob URL (100% in-browser RAM, 0 network requests)
-    if (this._goldenHourBlobUrls && this._goldenHourBlobUrls[nextIdx]) {
-      try {
-        const chime = new Audio(this._goldenHourBlobUrls[nextIdx]);
-        chime.volume = this._goldenHourVolume;
-        const p = chime.play();
-        if (p !== undefined) p.catch(() => {});
-        return;
-      } catch (e) {}
-    }
-
-    // 3. Fallback: ensure cache preloader is running and play with standard element
-    if (!this._isPreloadingGh) {
-      this.preloadGoldenHour().catch(() => {});
-    }
-
-    try {
-      const chime = new Audio(this._goldenHourUrls[nextIdx]);
-      chime.volume = this._goldenHourVolume;
-      const p = chime.play();
-      if (p !== undefined) p.catch(() => {});
-    } catch (e) {}
+    // 2. Immediate fallback playback via cached Blob URL or direct WAV URL
+    this._playGhFallbackElement(nextIdx);
   }
 
   playClick(clientX) {
@@ -766,7 +809,13 @@ class SoundEngine {
     this.isMuted = false;
     this.initContext();
     if (this.ctx && this.ctx.state === 'suspended') {
-      this.ctx.resume().catch(() => {});
+      const hasUserActivation =
+        typeof navigator !== 'undefined' && navigator.userActivation
+          ? navigator.userActivation.isActive
+          : false;
+      if (hasUserActivation) {
+        this.ctx.resume().catch(() => {});
+      }
     }
 
     // 1. Direct HTML5 Audio playback for guaranteed instant zero-latency response on click
@@ -892,7 +941,13 @@ class SoundEngine {
     if (this.isMuted || this._isAdminPage()) return;
     this.initContext();
     if (this.ctx && this.ctx.state === 'suspended') {
-      this.ctx.resume().catch(() => {});
+      const hasUserActivation =
+        typeof navigator !== 'undefined' && navigator.userActivation
+          ? navigator.userActivation.isActive
+          : false;
+      if (hasUserActivation) {
+        this.ctx.resume().catch(() => {});
+      }
     }
 
     // Stop any currently running instance first
@@ -983,7 +1038,13 @@ class SoundEngine {
     if (this.isMuted || this._isAdminPage()) return;
     this.initContext();
     if (this.ctx && this.ctx.state === 'suspended') {
-      this.ctx.resume().catch(() => {});
+      const hasUserActivation =
+        typeof navigator !== 'undefined' && navigator.userActivation
+          ? navigator.userActivation.isActive
+          : false;
+      if (hasUserActivation) {
+        this.ctx.resume().catch(() => {});
+      }
     }
 
     this.stopEpicRiser(0.05);
@@ -1070,7 +1131,13 @@ class SoundEngine {
     if (this.isMuted || this._isAdminPage()) return;
     this.initContext();
     if (this.ctx && this.ctx.state === 'suspended') {
-      this.ctx.resume().catch(() => {});
+      const hasUserActivation =
+        typeof navigator !== 'undefined' && navigator.userActivation
+          ? navigator.userActivation.isActive
+          : false;
+      if (hasUserActivation) {
+        this.ctx.resume().catch(() => {});
+      }
     }
 
     // 1. Zero-latency HTML5 Audio trigger
@@ -1674,8 +1741,8 @@ class SoundEngine {
     };
     window.addEventListener('mousemove', onMouseMove, { passive: true });
 
-    // Global Golden Hour Pointerdown Interaction
-    window.addEventListener('pointerdown', (e) => {
+    // Global Golden Hour Click Interaction (uses valid user-activation 'click' event)
+    window.addEventListener('click', (e) => {
       if (this._isAdminPage()) return;
       if (e.target && (e.target.tagName === 'VIDEO' || e.target.tagName === 'AUDIO')) return;
       if (e.target && e.target.closest && (e.target.closest('.site-loader') || e.target.closest('button[aria-label*="background audio"]'))) return;

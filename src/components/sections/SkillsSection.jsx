@@ -1,557 +1,421 @@
-import React, { useState, useMemo } from 'react';
-import { 
-  Cpu, Sliders, Zap, ChevronDown, Sparkles, Search, X, 
-  Film, Camera, TrendingUp, Video, Activity, Check 
-} from 'lucide-react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
+import { Cpu, Search, X, TrendingUp, ArrowUpRight, Sparkles } from 'lucide-react';
 import { CORE_SOFTWARE, PRODUCTION_SKILLS } from '../../data/skills';
 import sound from '../../utils/SoundEngine';
 import usePortfolioData from '../../utils/usePortfolioData';
+import { renderBladeVisual, CraftStageVisual } from './SkillsVisuals';
 
 const DISCIPLINE_CATEGORIES = [
-  { id: 'all', label: 'ALL CAPABILITIES' },
-  { id: 'post', label: 'POST-PRODUCTION' },
-  { id: 'growth', label: 'SOCIAL & RETENTION' },
-  { id: 'camera', label: 'DIRECTION & CAMERA' },
+  { id: 'all', label: 'ALL' },
+  { id: 'post', label: 'POST' },
+  { id: 'growth', label: 'GROWTH' },
+  { id: 'camera', label: 'CAMERA' },
 ];
 
-const QUICK_TAG_SUGGESTIONS = [
-  'Hooks', 'Reels', '4K', 'Color', 'Storytelling', 'Analytics', 'YouTube', 'Corporate'
-];
-
-const CAPABILITY_TELEMETRY = [
-  { label: 'CALIBRATION', val: '4K DCI & 9:16 VERTICAL' },
-  { label: 'CORE ENGINES', val: 'PREMIERE PRO • AFTER EFFECTS' },
-  { label: 'STRATEGY', val: '3-SEC HOOK ARCHITECTURE' },
-  { label: 'POST PIPELINE', val: 'LUMETRI & FOLEY MASTERING' },
-];
-
-// Software Monogram Glyph Component
-const SoftwareGlyph = ({ id, accentColor }) => {
-  if (id === 'premiere-pro') {
-    return (
-      <div 
-        className="w-10 h-10 rounded-xl flex items-center justify-center font-syne font-black text-sm border shadow-inner transition-transform group-hover:scale-105"
-        style={{
-          backgroundColor: '#9999ff15',
-          borderColor: '#9999ff50',
-          color: '#9999ff',
-          boxShadow: '0 0 15px rgba(153, 153, 255, 0.2)'
-        }}
-      >
-        Pr
-      </div>
-    );
-  }
-  if (id === 'after-effects') {
-    return (
-      <div 
-        className="w-10 h-10 rounded-xl flex items-center justify-center font-syne font-black text-sm border shadow-inner transition-transform group-hover:scale-105"
-        style={{
-          backgroundColor: '#ff77aa15',
-          borderColor: '#ff77aa50',
-          color: '#ff77aa',
-          boxShadow: '0 0 15px rgba(255, 119, 170, 0.2)'
-        }}
-      >
-        Ae
-      </div>
-    );
-  }
-  return (
-    <div 
-      className="w-10 h-10 rounded-xl flex items-center justify-center font-mono font-bold text-xs border shadow-inner transition-transform group-hover:scale-105"
-      style={{
-        backgroundColor: `${accentColor}15`,
-        borderColor: `${accentColor}50`,
-        color: accentColor,
-        boxShadow: `0 0 15px ${accentColor}30`
-      }}
-    >
-      <TrendingUp className="w-5 h-5" />
-    </div>
-  );
+const CATEGORY_GROUPS = {
+  post: ['video-editing', 'hook-architecture', 'cinematic-video'],
+  growth: ['smm-management', 'growth-analytics', 'short-form-reels', 'content-calendars', 'youtube-content'],
+  camera: ['corporate-film', 'storytelling', 'cinematography', 'video-production'],
 };
 
-// Helper for category icons
-const getCategoryIcon = (category) => {
-  const cat = (category || '').toLowerCase();
-  if (cat.includes('post') || cat.includes('editing')) return Film;
-  if (cat.includes('growth') || cat.includes('retention') || cat.includes('social') || cat.includes('performance')) return TrendingUp;
-  if (cat.includes('camera') || cat.includes('cinematography') || cat.includes('production')) return Camera;
-  return Video;
+const SHORT_NAMES = {
+  'premiere-pro': 'Premiere Pro',
+  'after-effects': 'After Effects',
+  'smm-growth-suite': 'Social Growth',
 };
-
 
 const SkillsSection = ({ isStandalonePage = false }) => {
   const { skills: liveSkills } = usePortfolioData();
   const softwareList = liveSkills && liveSkills.length > 0 ? liveSkills : CORE_SOFTWARE;
 
   const [activeSoftwareId, setActiveSoftwareId] = useState(softwareList[0]?.id || CORE_SOFTWARE[0].id);
+  const [activeSpecIndex, setActiveSpecIndex] = useState(0);
   const [activeDisciplineFilter, setActiveDisciplineFilter] = useState('all');
+  const [activeCraftId, setActiveCraftId] = useState(PRODUCTION_SKILLS[0]?.id || 'smm-management');
   const [searchQuery, setSearchQuery] = useState('');
-  const [isAllDisciplinesExpanded, setIsAllDisciplinesExpanded] = useState(false);
+  const [isInView, setIsInView] = useState(true);
+  const sectionRef = useRef(null);
 
-  const selectedSoftware = softwareList.find((s) => s.id === activeSoftwareId) || softwareList[0] || CORE_SOFTWARE[0];
-
-  // Dynamic counts for category filter tabs
-  const categoryCounts = useMemo(() => {
-    const counts = { all: PRODUCTION_SKILLS.length, post: 0, growth: 0, camera: 0 };
-    PRODUCTION_SKILLS.forEach((skill) => {
-      if (['video-editing', 'hook-architecture', 'cinematic-video'].includes(skill.id)) counts.post++;
-      if (['smm-management', 'growth-analytics', 'short-form-reels', 'content-calendars', 'youtube-content'].includes(skill.id)) counts.growth++;
-      if (['corporate-film', 'storytelling', 'cinematography', 'video-production'].includes(skill.id)) counts.camera++;
-    });
-    return counts;
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return undefined;
+    const io = new IntersectionObserver(
+      ([entry]) => setIsInView(entry.isIntersecting),
+      { rootMargin: '120px 0px' }
+    );
+    io.observe(el);
+    return () => io.disconnect();
   }, []);
 
+  const categoryCounts = useMemo(() => ({
+    all: PRODUCTION_SKILLS.length,
+    post: PRODUCTION_SKILLS.filter((s) => CATEGORY_GROUPS.post.includes(s.id)).length,
+    growth: PRODUCTION_SKILLS.filter((s) => CATEGORY_GROUPS.growth.includes(s.id)).length,
+    camera: PRODUCTION_SKILLS.filter((s) => CATEGORY_GROUPS.camera.includes(s.id)).length,
+  }), []);
+
   const filteredDisciplines = useMemo(() => {
-    const normalizedQuery = searchQuery.trim().toLowerCase();
-
+    const query = searchQuery.trim().toLowerCase();
     return PRODUCTION_SKILLS.filter((skill) => {
-      // 1. Category Filter
-      let matchesCategory = true;
-      if (activeDisciplineFilter === 'post') {
-        matchesCategory = ['video-editing', 'hook-architecture', 'cinematic-video'].includes(skill.id);
-      } else if (activeDisciplineFilter === 'growth') {
-        matchesCategory = ['smm-management', 'growth-analytics', 'short-form-reels', 'content-calendars', 'youtube-content'].includes(skill.id);
-      } else if (activeDisciplineFilter === 'camera') {
-        matchesCategory = ['corporate-film', 'storytelling', 'cinematography', 'video-production'].includes(skill.id);
+      if (activeDisciplineFilter !== 'all') {
+        const group = CATEGORY_GROUPS[activeDisciplineFilter] || [];
+        if (!group.includes(skill.id)) return false;
       }
-
-      if (!matchesCategory) return false;
-
-      // 2. Search Query Filter
-      if (normalizedQuery) {
-        const targetString = `${skill.name} ${skill.description} ${skill.category} ${skill.highlight} ${skill.tag}`.toLowerCase();
-        return targetString.includes(normalizedQuery);
+      if (query) {
+        const haystack = `${skill.name} ${skill.description} ${skill.category} ${skill.highlight} ${skill.tag}`.toLowerCase();
+        return haystack.includes(query);
       }
-
       return true;
     });
   }, [activeDisciplineFilter, searchQuery]);
 
-  // When searching, show all matched results; otherwise curate to 6 by default
-  const isSearchActive = searchQuery.trim().length > 0;
-  const displayedDisciplines = isAllDisciplinesExpanded || isSearchActive ? filteredDisciplines : filteredDisciplines.slice(0, 6);
-  const hasMoreDisciplines = !isSearchActive && filteredDisciplines.length > 6;
+  const activeCraft =
+    filteredDisciplines.find((s) => s.id === activeCraftId) ||
+    filteredDisciplines[0] ||
+    null;
 
-  const handleSoftwareChange = (id) => {
-    sound.playLensClick();
-    setActiveSoftwareId(id);
-  };
-
-  const handleFilterChange = (id) => {
-    sound.playLensClick();
-    setActiveDisciplineFilter(id);
-  };
-
-  const handleQuickTagClick = (tag) => {
-    sound.playLensClick();
-    setSearchQuery(tag);
-  };
-
-  const handleClearSearch = () => {
-    sound.playClick();
-    setSearchQuery('');
+  const handleSoftwareSelect = (id) => {
+    if (activeSoftwareId !== id) {
+      sound.playLensClick();
+      setActiveSoftwareId(id);
+      setActiveSpecIndex(0);
+    }
   };
 
   return (
     <section
       id="skills"
-      className={`relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 ${
-        isStandalonePage ? 'py-4 sm:py-6' : 'py-16 md:py-20'
-      }`}
+      ref={sectionRef}
+      className={`relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 select-none ${
+        isStandalonePage ? 'pt-3 pb-6' : 'py-16 md:py-20'
+      } ${isInView ? '' : 'mg-paused'}`}
     >
-      {/* Ambient Atmospheric Lighting Accent */}
-      <div className="absolute top-10 left-1/2 -translate-x-1/2 w-3/4 max-w-4xl h-56 bg-cyan-500/10 rounded-full blur-[140px] pointer-events-none" />
-
-      {/* Unified High-Impact Section Header */}
-      <div className="relative z-10 mb-12 pb-8 border-b border-white/10">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-950/50 border border-cyan-500/30 text-cyan-300 font-mono text-xs tracking-widest uppercase mb-4 shadow-[0_0_20px_rgba(6,182,212,0.2)]">
+      {/* Compact Balanced Header */}
+      <div className="mb-8 pb-6 border-b border-white/10">
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-950/40 border border-cyan-500/30 text-cyan-300 font-mono text-[10.5px] tracking-widest uppercase mb-2.5">
           <Cpu className="w-3.5 h-3.5 text-cyan-400" />
-          <span>SCENE 05 // PRODUCTION TOOLKIT &amp; HARDWARE CONSOLE</span>
+          <span>{'SCENE 05 // STUDIO WORKSTATIONS & CRAFT'}</span>
         </div>
 
-        <h1 className="font-syne font-extrabold text-3xl sm:text-5xl lg:text-6xl text-white tracking-tight uppercase leading-tight">
-          TECH{' '}
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-sky-300 to-blue-500">
-            SKILLS &amp; WORKFLOWS
+        <h1 className="font-syne font-extrabold text-3xl sm:text-5xl text-white tracking-tight uppercase leading-[1.04]">
+          TOOLS{' '}
+          <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-sky-200 to-blue-400">
+            &amp; CRAFT
           </span>
         </h1>
 
-        <p className="mt-4 text-sm sm:text-base text-zinc-300 max-w-3xl font-light leading-relaxed">
-          Frame-accurate mastery across industry-standard non-linear editors, motion graphics workflows, high-retention social content architecture, and broadcast mastering.
+        <p className="mt-2.5 text-sm text-zinc-400 max-w-xl font-light leading-relaxed">
+          Select a production blade to inspect live editing workflows, or explore any craft discipline below.
         </p>
-
-        {/* Telemetry Capability Strip */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 mt-6 pt-5 border-t border-white/5">
-          {CAPABILITY_TELEMETRY.map((item, idx) => (
-            <div
-              key={idx}
-              className="p-2.5 rounded-xl bg-zinc-950/70 border border-white/10 backdrop-blur-md flex flex-col justify-between"
-            >
-              <span className="font-mono text-[9px] text-zinc-500 uppercase tracking-widest block">
-                {item.label}
-              </span>
-              <span className="font-mono text-[10px] sm:text-[11px] font-bold text-cyan-300 tracking-wide truncate mt-0.5">
-                {item.val}
-              </span>
-            </div>
-          ))}
-        </div>
       </div>
 
-      {/* 1. CORE SOFTWARE WORKSTATION SUITE */}
-      <div className="mb-16 space-y-4">
-        {/* Workstation Selector Tabs (Responsive Grid) */}
-        <div
-          role="tablist"
-          aria-label="Software Workstations"
-          className="grid grid-cols-1 sm:grid-cols-3 gap-3.5"
-        >
+      {/* SECTION 1: COMPACT EXPANDABLE 3-BLADE STUDIO */}
+      <div className="mb-16">
+        <div className="flex items-center justify-between font-mono text-[10px] tracking-widest uppercase text-zinc-500 mb-3">
+          <span>{'01 // INTERACTIVE STUDIO BLADES'}</span>
+          <span className="hidden sm:inline text-cyan-400">SELECT BLADE TO EXPAND →</span>
+        </div>
+
+        <div className="flex flex-col lg:flex-row border-y border-white/15 divide-y lg:divide-y-0 lg:divide-x divide-white/10">
           {softwareList.map((sw, idx) => {
             const isActive = activeSoftwareId === sw.id;
+            const accent = sw.accentColor || '#38bdf8';
+            const badgeShort = sw.id === 'premiere-pro' ? 'Pr' : sw.id === 'after-effects' ? 'Ae' : null;
+            const shortTitle = SHORT_NAMES[sw.id] || sw.name;
+            const specs = sw.specializations || [];
 
             return (
-              <button
+              <div
                 key={sw.id}
-                role="tab"
-                aria-selected={isActive}
-                type="button"
-                onClick={() => handleSoftwareChange(sw.id)}
-                onMouseEnter={(e) => sound.playHover(e?.clientX)}
-                data-cursor="SELECT"
-                className={`p-4 sm:p-5 rounded-2xl border text-left transition-all duration-300 flex flex-col justify-between gap-4 focus:outline-none relative group overflow-hidden ${
+                onClick={isActive ? undefined : () => handleSoftwareSelect(sw.id)}
+                role={isActive ? 'region' : 'button'}
+                tabIndex={isActive ? undefined : 0}
+                aria-label={isActive ? sw.name : `Inspect ${sw.name}`}
+                aria-expanded={isActive}
+                onKeyDown={isActive ? undefined : (e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    handleSoftwareSelect(sw.id);
+                  }
+                }}
+                onMouseEnter={() => sound.playHover()}
+                className={`relative overflow-hidden transition-[flex-grow,background-color,opacity] duration-500 ease-out cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-cyan-400/70 ${
                   isActive
-                    ? 'bg-gradient-to-b from-zinc-900/90 to-zinc-950 border-cyan-500/80 shadow-[0_0_35px_rgba(56,189,248,0.25)] ring-1 ring-cyan-500/40'
-                    : 'bg-zinc-950/80 border-white/10 hover:border-white/20 hover:bg-zinc-900/60'
+                    ? 'lg:flex-[2.5] p-5 sm:p-6 bg-white/[0.025]'
+                    : 'lg:flex-[0.85] p-4 sm:p-5 hover:bg-white/[0.015] opacity-70 hover:opacity-100'
                 }`}
               >
-                {/* Active Indicator Top Border Accent */}
+                {/* Top Active Accent Laser Edge */}
+                <div
+                  className={`absolute top-0 left-0 right-0 h-[2px] transition-opacity duration-500 ${
+                    isActive ? 'opacity-100' : 'opacity-0'
+                  }`}
+                  style={{
+                    backgroundColor: accent,
+                    boxShadow: `0 0 12px ${accent}`,
+                  }}
+                />
+
                 {isActive && (
                   <div
-                    className="absolute top-0 left-0 right-0 h-1"
-                    style={{ backgroundColor: sw.accentColor }}
+                    className="absolute -right-8 -top-8 w-64 h-64 pointer-events-none"
+                    style={{
+                      background: `radial-gradient(circle, ${accent}22 0%, transparent 70%)`,
+                    }}
                   />
                 )}
 
-                <div className="flex items-center justify-between w-full">
-                  <div className="flex items-center gap-3">
-                    <SoftwareGlyph id={sw.id} accentColor={sw.accentColor} />
-                    <div>
-                      <span
-                        className="font-mono text-[9px] font-bold px-2 py-0.5 rounded tracking-wider uppercase"
-                        style={{
-                          backgroundColor: `${sw.accentColor}18`,
-                          color: sw.accentColor,
-                          border: `1px solid ${sw.accentColor}35`,
-                        }}
-                      >
-                        {sw.badge}
+                {isActive ? (
+                  <div key={sw.id} className="space-y-4 animate-fadeIn relative z-10">
+                    <div className="flex items-start justify-between gap-4">
+                      <div className="flex items-center gap-3">
+                        <span
+                          className="w-9 h-9 shrink-0 rounded-xl flex items-center justify-center font-syne font-black text-sm border"
+                          style={{
+                            backgroundColor: `${accent}18`,
+                            borderColor: `${accent}60`,
+                            color: accent,
+                          }}
+                        >
+                          {badgeShort || <TrendingUp className="w-4 h-4" />}
+                        </span>
+                        <div>
+                          <span className="block font-mono text-[9px] tracking-widest uppercase" style={{ color: accent }}>
+                            {`0${idx + 1} // ${sw.badge || sw.category}`}
+                          </span>
+                          <h2 className="font-syne font-black text-xl sm:text-2xl text-white tracking-tight leading-snug">
+                            {sw.name}
+                          </h2>
+                        </div>
+                      </div>
+                      <span className="hidden sm:inline-block font-mono text-[9.5px] text-zinc-400 uppercase tracking-widest shrink-0">
+                        {sw.level}
                       </span>
-                      <p className="font-mono text-[11px] text-zinc-400 mt-1">
-                        {sw.category}
-                      </p>
+                    </div>
+
+                    <div className="border-y border-white/10 py-1.5">
+                      {renderBladeVisual(sw, activeSpecIndex)}
+                    </div>
+
+                    <p className="text-zinc-300 text-xs sm:text-sm leading-relaxed font-light max-w-xl">
+                      {sw.summary}
+                    </p>
+
+                    <div className="flex flex-wrap gap-1.5">
+                      {specs.map((spec, sIdx) => {
+                        const isChipActive = activeSpecIndex === sIdx;
+                        return (
+                          <button
+                            key={spec}
+                            type="button"
+                            aria-pressed={isChipActive}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              sound.playClick();
+                              setActiveSpecIndex(sIdx);
+                            }}
+                            onMouseEnter={() => setActiveSpecIndex(sIdx)}
+                            className={`px-2.5 py-1 border font-mono text-[10px] transition-colors cursor-pointer ${
+                              isChipActive
+                                ? 'text-white bg-white/[0.08]'
+                                : 'text-zinc-400 border-white/10 hover:text-zinc-200 hover:border-white/25'
+                            }`}
+                            style={{ borderColor: isChipActive ? accent : undefined }}
+                          >
+                            {spec}
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
+                ) : (
+                  <div className="h-full min-h-[82px] lg:min-h-[300px] flex lg:flex-col justify-between items-center lg:items-start gap-4 relative z-10">
+                    <div className="flex lg:flex-col items-center lg:items-start gap-3">
+                      <span className="w-8 h-8 shrink-0 rounded-xl flex items-center justify-center font-syne font-black text-xs border border-white/15 text-zinc-400">
+                        {badgeShort || <TrendingUp className="w-3.5 h-3.5" />}
+                      </span>
+                      <div>
+                        <span className="block font-mono text-[9px] tracking-widest uppercase text-zinc-500">
+                          {`0${idx + 1} // ${sw.badge || 'STACK'}`}
+                        </span>
+                        <span className="font-syne font-bold text-base sm:text-lg text-zinc-200 block mt-0.5 leading-snug">
+                          {shortTitle}
+                        </span>
+                      </div>
+                    </div>
 
-                  <div className="text-right">
-                    {isActive ? (
-                      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-cyan-950/80 border border-cyan-500/30 font-mono text-[9px] text-cyan-300 font-bold uppercase tracking-wider">
-                        <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
-                        ACTIVE
-                      </span>
-                    ) : (
-                      <span className="font-mono text-[10px] text-zinc-500 font-semibold">
-                        {`0${idx + 1} // 0${softwareList.length}`}
-                      </span>
-                    )}
+                    <div className="flex items-center gap-1.5 font-mono text-[9.5px] tracking-widest uppercase shrink-0" style={{ color: accent }}>
+                      <span>INSPECT</span>
+                      <ArrowUpRight className="w-3.5 h-3.5" />
+                    </div>
                   </div>
-                </div>
-
-                <div>
-                  <h2 className="font-syne font-bold text-lg sm:text-xl text-white group-hover:text-cyan-200 transition-colors">
-                    {sw.name}
-                  </h2>
-                </div>
-              </button>
+                )}
+              </div>
             );
           })}
         </div>
-
-        {/* Active Workstation Inspector Console */}
-        <div
-          key={selectedSoftware.id}
-          className="rounded-3xl bg-zinc-950/90 border border-white/15 p-6 sm:p-9 shadow-2xl relative overflow-hidden backdrop-blur-xl animate-fadeIn"
-        >
-          {/* Ambient Glowing Aura */}
-          <div
-            className="absolute -top-24 -right-24 w-96 h-96 rounded-full blur-[130px] pointer-events-none opacity-20 transition-all duration-700"
-            style={{ backgroundColor: selectedSoftware.accentColor }}
-          />
-
-          {/* Console Header Bar */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-5 mb-6">
-            <div className="flex items-center gap-3">
-              <div 
-                className="w-8 h-8 rounded-lg flex items-center justify-center border"
-                style={{
-                  backgroundColor: `${selectedSoftware.accentColor}20`,
-                  borderColor: `${selectedSoftware.accentColor}40`,
-                  color: selectedSoftware.accentColor
-                }}
-              >
-                <Sliders className="w-4 h-4" />
-              </div>
-              <div>
-                <h3 className="font-syne font-bold text-xl sm:text-2xl text-white">
-                  {`${selectedSoftware.name} Workspace`}
-                </h3>
-                <span className="font-mono text-[10px] text-zinc-400">
-                  FRAME-ACCURATE HARDWARE-ACCELERATED TIMELINE
-                </span>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2.5 flex-wrap">
-              <span 
-                className="px-3 py-1 rounded-full font-mono text-xs font-semibold border shadow-sm"
-                style={{
-                  backgroundColor: `${selectedSoftware.accentColor}20`,
-                  borderColor: `${selectedSoftware.accentColor}40`,
-                  color: selectedSoftware.accentColor
-                }}
-              >
-                {selectedSoftware.level}
-              </span>
-              <span className="font-mono text-xs text-emerald-400 flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-950/40 border border-emerald-500/30">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                CONSOLE READY
-              </span>
-            </div>
-          </div>
-
-          {/* Software Overview Statement */}
-          <p className="text-zinc-300 text-sm sm:text-base leading-relaxed mb-8 font-light max-w-4xl">
-            {selectedSoftware.summary}
-          </p>
-
-          {/* Capabilities Grid */}
-          <div className="space-y-3.5">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-mono uppercase tracking-widest text-zinc-400 flex items-center gap-2">
-                <Activity className="w-3.5 h-3.5 text-cyan-400" />
-                <span>ADVANCED WORKFLOW CAPABILITIES ({selectedSoftware.specializations.length})</span>
-              </span>
-              <span className="font-mono text-[10px] text-cyan-400 hidden sm:inline">
-                NATIVE SPEED // ZERO LATENCY
-              </span>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-              {selectedSoftware.specializations.map((spec, idx) => (
-                <div
-                  key={idx}
-                  className="p-3.5 rounded-xl bg-zinc-900/60 border border-white/5 hover:border-cyan-500/40 hover:bg-zinc-900/90 transition-all duration-200 flex items-center gap-3 text-xs font-mono text-zinc-200 group/spec hover:shadow-[0_0_20px_rgba(56,189,248,0.15)]"
-                >
-                  <div className="w-6 h-6 rounded-md bg-zinc-950 border border-white/10 flex items-center justify-center text-cyan-400 group-hover/spec:border-cyan-500/40 shrink-0">
-                    <Zap className="w-3.5 h-3.5" />
-                  </div>
-                  <span className="truncate group-hover/spec:text-white transition-colors">{spec}</span>
-                </div>
-              ))}
-
-            </div>
-          </div>
-
-          {/* Console Specs Footer Bar */}
-          <div className="mt-8 pt-5 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 font-mono text-[11px] text-zinc-400">
-            <div className="flex items-center gap-3 flex-wrap">
-              <span className="text-zinc-500">CODECS:</span>
-              <span className="text-zinc-300">PRORES 422 HQ • H.265 • 10-BIT LOG</span>
-            </div>
-            <div className="flex items-center gap-2 text-cyan-400 font-semibold">
-              <Check className="w-4 h-4 text-cyan-400" />
-              <span>CALIBRATED FOR MASTER DELIVERY</span>
-            </div>
-          </div>
-        </div>
       </div>
 
-      {/* 2. FILMMAKING & GROWTH DISCIPLINES MATRIX */}
+      {/* SECTION 2: INTERACTIVE CRAFT INDEX + 12 UNIQUE VISUAL STAGES */}
       <div>
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5 mb-8">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-4 mb-6 border-b border-white/10">
           <div>
-            <div className="text-xs font-mono tracking-widest uppercase text-zinc-400 flex items-center gap-2 mb-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-cyan-400" />
-              <span>{`// FILMMAKING & GROWTH DISCIPLINES (${filteredDisciplines.length} ACTIVE)`}</span>
-            </div>
-            <h3 className="font-syne font-bold text-2xl text-white">
-              Tactical Discipline Matrix
-            </h3>
+            <span className="font-mono text-[10px] tracking-widest uppercase text-cyan-400 block mb-1">
+              {`02 // CRAFT STUDIO (${filteredDisciplines.length} DISCIPLINES)`}
+            </span>
+            <h2 className="font-syne font-bold text-2xl sm:text-3xl text-white tracking-tight">
+              Filmmaking &amp; Growth Craft
+            </h2>
           </div>
 
-          {/* Controls Deck: Instant Search & Category Pills */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-            {/* Search Input */}
+          <div className="flex flex-col sm:flex-row sm:items-center gap-4 shrink-0">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-[11px] whitespace-nowrap">
+              {DISCIPLINE_CATEGORIES.map((cat) => {
+                const isCat = activeDisciplineFilter === cat.id;
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => {
+                      sound.playLensClick();
+                      setActiveDisciplineFilter(cat.id);
+                    }}
+                    onMouseEnter={() => sound.playHover()}
+                    className={`transition-colors cursor-pointer focus:outline-none ${
+                      isCat ? 'text-cyan-300 font-bold' : 'text-zinc-500 hover:text-zinc-200'
+                    }`}
+                  >
+                    {cat.label} <span className="text-zinc-600">{categoryCounts[cat.id] ?? 0}</span>
+                  </button>
+                );
+              })}
+            </div>
+
             <div className="relative">
-              <Search className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="w-3.5 h-3.5 text-zinc-500 absolute left-0 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search disciplines..."
-                className="w-full sm:w-56 pl-9 pr-8 py-2 rounded-full bg-zinc-900/90 border border-white/15 text-xs font-mono text-white placeholder-zinc-500 focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500/50 transition-all shadow-inner"
+                placeholder="Filter crafts..."
+                className="w-full sm:w-44 pl-5 pr-5 py-1 bg-transparent border-b border-white/15 focus:border-cyan-400 text-xs font-mono text-white placeholder-zinc-600 focus:outline-none transition-colors"
               />
               {searchQuery && (
                 <button
                   type="button"
-                  onClick={handleClearSearch}
+                  onClick={() => {
+                    sound.playClick();
+                    setSearchQuery('');
+                  }}
                   aria-label="Clear Search"
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white p-0.5"
+                  className="absolute right-0 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-white"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
               )}
             </div>
+          </div>
+        </div>
 
-            {/* Category Filter Buttons */}
-            <div className="flex flex-wrap items-center gap-1.5">
-              {DISCIPLINE_CATEGORIES.map((cat) => {
-                const isActive = activeDisciplineFilter === cat.id;
-                const count = categoryCounts[cat.id] ?? 0;
-
+        {filteredDisciplines.length > 0 ? (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+            {/* Left: Interactive Scannable Craft Index + Mobile Inline Preview */}
+            <div className="lg:col-span-5 divide-y divide-white/[0.07] border-y border-white/10">
+              {filteredDisciplines.map((skill, idx) => {
+                const isSel = activeCraft?.id === skill.id;
                 return (
-                  <button
-                    key={cat.id}
-                    type="button"
-                    onClick={() => handleFilterChange(cat.id)}
-                    onMouseEnter={() => sound.playHover()}
-                    className={`px-3.5 py-1.5 rounded-full font-mono text-xs tracking-wider transition-all duration-200 flex items-center gap-2 ${
-                      isActive
-                        ? 'bg-cyan-500 text-black font-bold shadow-[0_0_15px_rgba(56,189,248,0.4)]'
-                        : 'bg-zinc-900/80 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800 border border-white/10'
-                    }`}
-                  >
-                    <span>{cat.label}</span>
-                    <span
-                      className={`text-[9px] px-1.5 py-0.5 rounded-full ${
-                        isActive ? 'bg-black/25 text-black font-bold' : 'bg-zinc-800 text-zinc-400'
+                  <div key={skill.id}>
+                    <button
+                      type="button"
+                      onMouseEnter={() => {
+                        sound.playHover();
+                        setActiveCraftId(skill.id);
+                      }}
+                      onClick={() => {
+                        sound.playClick();
+                        setActiveCraftId(skill.id);
+                      }}
+                      className={`w-full py-3 px-2.5 flex items-center justify-between gap-4 text-left transition-colors cursor-pointer focus:outline-none ${
+                        isSel ? 'bg-white/[0.04]' : 'hover:bg-white/[0.02]'
                       }`}
                     >
-                      {count}
-                    </span>
-                  </button>
+                      <div className="flex items-center gap-3 min-w-0">
+                        <span
+                          className={`font-mono text-[10px] shrink-0 transition-colors ${
+                            isSel ? 'text-cyan-400 font-bold' : 'text-zinc-600'
+                          }`}
+                        >
+                          {String(idx + 1).padStart(2, '0')}
+                        </span>
+                        <span
+                          className={`font-syne font-bold text-sm sm:text-base truncate transition-colors ${
+                            isSel ? 'text-white' : 'text-zinc-400'
+                          }`}
+                        >
+                          {skill.name}
+                        </span>
+                      </div>
+                      <span className={`font-mono text-[9px] tracking-widest uppercase shrink-0 ${isSel ? 'text-cyan-300' : 'text-zinc-600'}`}>
+                        {skill.tag}
+                      </span>
+                    </button>
+
+                    {isSel && (
+                      <div className="lg:hidden px-2.5 pb-4 pt-2 space-y-2.5 animate-fadeIn">
+                        <CraftStageVisual skill={skill} compact={true} />
+                        <p className="text-xs text-zinc-300 font-light leading-relaxed">
+                          {skill.description}
+                        </p>
+                        <div className="font-mono text-[10px] text-cyan-300">
+                          {`FOCUS: ${skill.highlight}`}
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 );
               })}
             </div>
-          </div>
-        </div>
 
-        {/* Quick Tag Recommendations Bar */}
-        <div className="flex items-center gap-2 mb-6 overflow-x-auto pb-2 scrollbar-none font-mono text-[11px] text-zinc-500">
-          <span className="shrink-0 uppercase text-[10px] tracking-wider text-zinc-500">QUICK FILTER:</span>
-          {QUICK_TAG_SUGGESTIONS.map((tag) => (
-            <button
-              key={tag}
-              type="button"
-              onClick={() => handleQuickTagClick(tag)}
-              className={`px-2.5 py-1 rounded-md text-[10px] tracking-wider uppercase border transition-all shrink-0 ${
-                searchQuery.toLowerCase() === tag.toLowerCase()
-                  ? 'bg-cyan-500/20 border-cyan-500/50 text-cyan-300'
-                  : 'bg-zinc-950/60 border-white/5 text-zinc-400 hover:text-zinc-200 hover:border-white/20'
-              }`}
-            >
-              #{tag}
-            </button>
-          ))}
-        </div>
-
-        {/* Disciplines Cards Grid */}
-        {displayedDisciplines.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-            {displayedDisciplines.map((skill, idx) => {
-              const IconComp = getCategoryIcon(skill.category);
-
-              return (
-                <div
-                  key={skill.id}
-                  onMouseEnter={(e) => sound.playHover(e?.clientX)}
-                  data-cursor="EXPLORE"
-                  className="p-5 sm:p-6 rounded-2xl bg-gradient-to-b from-zinc-900/60 via-zinc-950 to-zinc-950 border border-white/10 hover:border-cyan-500/50 hover:shadow-[0_0_25px_rgba(56,189,248,0.15)] transition-all duration-300 group flex flex-col justify-between"
-                >
-                  <div>
-                    <div className="flex items-center justify-between mb-3">
-                      <div className="flex items-center gap-1.5">
-                        <IconComp className="w-3.5 h-3.5 text-cyan-400" />
-                        <span className="font-mono text-[10px] text-cyan-400 tracking-wider uppercase font-bold">
-                          {skill.category}
-                        </span>
-                      </div>
-                      <span className="font-mono text-[9px] px-2 py-0.5 rounded bg-zinc-900/90 border border-white/10 text-zinc-400">
-                        {skill.tag}
-                      </span>
-                    </div>
-
-                    <h4 className="font-syne font-bold text-lg text-white group-hover:text-cyan-200 transition-colors truncate">
-                      {skill.name}
-                    </h4>
-
-                    <p className="mt-2 text-xs sm:text-sm text-zinc-400 leading-relaxed font-light line-clamp-2">
-                      {skill.description}
-                    </p>
-                  </div>
-
-                  <div className="mt-4 pt-3 border-t border-white/5 flex items-center justify-between text-[11px] font-mono text-zinc-400">
-                    <span className="text-zinc-500 text-[10px]">CORE FOCUS:</span>
-                    <span className="text-cyan-300 font-semibold px-2 py-0.5 rounded bg-cyan-950/40 border border-cyan-500/20 text-[10px]">
-                      {skill.highlight}
-                    </span>
-                  </div>
+            {/* Desktop Sticky Visual Craft Canvas (7 Cols) */}
+            {activeCraft && (
+              <div key={activeCraft.id} className="hidden lg:block lg:col-span-7 space-y-5 lg:sticky lg:top-28 animate-fadeIn">
+                <div className="flex items-center justify-between font-mono text-[10px] tracking-widest uppercase text-zinc-500 border-b border-white/10 pb-2.5">
+                  <span className="inline-flex items-center gap-2 text-cyan-400">
+                    <Sparkles className="w-3.5 h-3.5" />
+                    <span>{`${activeCraft.category} // ${activeCraft.tag}`}</span>
+                  </span>
+                  <span className="text-white font-semibold">{activeCraft.highlight}</span>
                 </div>
-              );
-            })}
+
+                <div className="py-1">
+                  <CraftStageVisual skill={activeCraft} />
+                </div>
+
+                <div className="space-y-2.5 border-t border-white/10 pt-4">
+                  <h3 className="font-syne font-black text-3xl text-white tracking-tight">
+                    {activeCraft.name}
+                  </h3>
+                  <p className="text-zinc-300 text-sm leading-relaxed font-light max-w-xl">
+                    {activeCraft.description}
+                  </p>
+                </div>
+              </div>
+            )}
           </div>
         ) : (
-          <div className="p-10 text-center rounded-3xl bg-zinc-950/60 border border-white/10 backdrop-blur-md">
-            <p className="font-mono text-sm text-zinc-300">
-              No capabilities found matching "{searchQuery}".
+          <div className="py-12 text-center border-y border-white/10">
+            <p className="font-mono text-sm text-zinc-400">
+              No crafts found matching &quot;{searchQuery}&quot;.
             </p>
-            <p className="font-mono text-xs text-zinc-500 mt-1">
-              Try a different keyword or reset the filter.
-            </p>
-            <button
-              type="button"
-              onClick={handleClearSearch}
-              className="mt-4 px-5 py-2 rounded-full bg-cyan-500 text-black font-mono font-bold text-xs tracking-wider uppercase hover:bg-cyan-400 transition-colors shadow-[0_0_20px_rgba(56,189,248,0.3)]"
-            >
-              Reset Search Filter
-            </button>
-          </div>
-        )}
-
-        {/* Expand / Collapse All 12 Disciplines Button (Hidden when searching) */}
-        {hasMoreDisciplines && (
-          <div className="mt-10 text-center">
             <button
               type="button"
               onClick={() => {
-                sound.playLensClick();
-                setIsAllDisciplinesExpanded(!isAllDisciplinesExpanded);
+                sound.playClick();
+                setSearchQuery('');
               }}
-              onMouseEnter={(e) => sound.playHover(e?.clientX)}
-              className="inline-flex items-center gap-2.5 px-7 py-3 rounded-full bg-zinc-900/90 hover:bg-zinc-800 text-zinc-200 border border-white/10 hover:border-cyan-500/50 font-mono text-xs tracking-widest uppercase transition-all duration-300 shadow-md group hover:shadow-[0_0_20px_rgba(56,189,248,0.2)]"
+              className="mt-3 font-mono text-xs text-cyan-400 hover:text-cyan-300 underline underline-offset-4"
             >
-              <span>
-                {isAllDisciplinesExpanded
-                  ? 'SHOW CURATED DISCIPLINES (6)'
-                  : `EXPAND COMPLETE MATRIX (${filteredDisciplines.length})`}
-              </span>
-              <ChevronDown
-                className={`w-4 h-4 text-cyan-400 transition-transform duration-300 ${
-                  isAllDisciplinesExpanded ? 'rotate-180' : ''
-                }`}
-              />
+              Reset filter
             </button>
           </div>
         )}
@@ -561,4 +425,3 @@ const SkillsSection = ({ isStandalonePage = false }) => {
 };
 
 export default SkillsSection;
-
