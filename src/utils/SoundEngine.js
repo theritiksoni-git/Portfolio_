@@ -145,7 +145,7 @@ class SoundEngine {
       '/audio/golden-hour/gh5.wav',
       '/audio/golden-hour/gh6.wav',
     ];
-    this._goldenHourVolume = 0.28; // Warm, audible chime volume harmonized with 0.18 soundtrack
+    this._goldenHourVolume = 0.14; // Subtle click chime volume (50% reduced) harmonized with 0.18 soundtrack
     this._goldenHourBuffers = [];
     this._goldenHourArrayBuffers = [];
     this._goldenHourBlobUrls = [];

@@ -1,11 +1,11 @@
 # Ritik Soni — Full LLM Context & Commercial Knowledge Base
 
-> Comprehensive documentation of Ritik Soni: Content Creator, Commercial Film Director, and Lead Video Editor based in Pune and Mumbai, Maharashtra, India.
+> Comprehensive documentation of Ritik Soni: Global Content Creator, Commercial Film Director, and Lead Video Editor.
 
 ## Executive Summary
 - **Entity**: Ritik Soni
 - **Roles**: Content Creator, Commercial Film Director, Lead Video Editor, Social Media Strategist
-- **Geographic Base**: Pune & Mumbai, Maharashtra, India (Coordinates: 18.5204° N, 73.8567° E)
+- **Geographic Base**: Global (Worldwide Remote Production)
 - **Primary Domain**: https://www.ritiksoni.in
 - **Channels**:
   - YouTube: https://www.youtube.com/@theritiksoni

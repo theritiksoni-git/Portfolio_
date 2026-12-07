@@ -30,8 +30,8 @@ const ProcessPage = () => {
       <ProcessSection />
 
       {/* Next Step: Cue to Skills & Technical Console */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-16 text-center">
-        <div className="rounded-3xl bg-zinc-950/80 border border-white/10 p-8 sm:p-12 backdrop-blur-xl flex flex-col sm:flex-row items-center justify-between gap-6">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12">
+        <div className="pt-10 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-6">
           <div className="text-center sm:text-left">
             <div className="text-[11px] font-mono text-cyan-400 tracking-widest uppercase mb-1">
               {'NEXT SCENE // 05'}
@@ -44,13 +44,14 @@ const ProcessPage = () => {
             </p>
           </div>
           <button
+            type="button"
             onClick={() => {
               sound.playLensClick();
               navigate('/skills');
             }}
             onMouseEnter={() => sound.playHover()}
             data-cursor="SKILLS"
-            className="inline-flex items-center gap-2.5 px-8 py-3.5 rounded-full bg-cyan-500 hover:bg-cyan-400 text-black font-mono font-bold text-xs tracking-wider uppercase whitespace-nowrap transition-all duration-300 shadow-[0_0_25px_rgba(56,189,248,0.4)] hover:scale-105 flex-shrink-0"
+            className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-cyan-500 hover:bg-cyan-400 text-black font-mono font-bold text-xs tracking-wider uppercase whitespace-nowrap transition-all duration-300 shadow-[0_0_25px_rgba(56,189,248,0.4)] hover:scale-105 flex-shrink-0 cursor-pointer"
           >
             <span>VIEW TECH CONSOLE</span>
             <ArrowRight className="w-4 h-4 shrink-0" />

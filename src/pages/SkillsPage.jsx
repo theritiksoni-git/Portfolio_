@@ -1,6 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Send, Film, ArrowRight } from 'lucide-react';
+import { Send } from 'lucide-react';
 import SkillsSection from '../components/sections/SkillsSection';
 import sound from '../utils/SoundEngine';
 
@@ -26,34 +26,19 @@ const SkillsPage = () => {
             </p>
           </div>
 
-          <div className="flex flex-col sm:flex-row items-center gap-3.5 w-full sm:w-auto shrink-0">
-            <button
-              onClick={() => {
-                sound.playLensClick();
-                navigate('/work');
-              }}
-              onMouseEnter={() => sound.playHover()}
-              data-cursor="WORK"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-zinc-900/90 hover:bg-zinc-800 text-zinc-200 border border-white/15 hover:border-cyan-500/40 font-mono font-bold text-xs tracking-wider uppercase whitespace-nowrap transition-all duration-300"
-            >
-              <Film className="w-4 h-4 text-cyan-400 shrink-0" />
-              <span>EXPLORE DIRECTED CUTS</span>
-              <ArrowRight className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
-            </button>
-
-            <button
-              onClick={() => {
-                sound.playLensClick();
-                navigate('/contact');
-              }}
-              onMouseEnter={() => sound.playHover()}
-              data-cursor="CONTACT"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full bg-cyan-500 hover:bg-cyan-400 text-black font-mono font-bold text-xs tracking-wider uppercase whitespace-nowrap transition-all duration-300 shadow-[0_0_25px_rgba(56,189,248,0.4)] hover:scale-105"
-            >
-              <span>LAUNCH CONTACT TERMINAL</span>
-              <Send className="w-4 h-4 shrink-0" />
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => {
+              sound.playLensClick();
+              navigate('/contact');
+            }}
+            onMouseEnter={() => sound.playHover()}
+            data-cursor="CONTACT"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full bg-cyan-500 hover:bg-cyan-400 text-black font-mono font-bold text-xs tracking-wider uppercase whitespace-nowrap transition-all duration-300 shadow-[0_0_25px_rgba(56,189,248,0.4)] hover:scale-105 cursor-pointer shrink-0"
+          >
+            <span>LAUNCH CONTACT TERMINAL</span>
+            <Send className="w-4 h-4 shrink-0" />
+          </button>
         </div>
       </div>
     </div>

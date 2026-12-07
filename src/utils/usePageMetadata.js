@@ -6,18 +6,18 @@ const BASE_URL = 'https://www.ritiksoni.in';
 
 const PAGE_METADATA = {
   '/': {
-    title: 'Ritik Soni | Content Creator, Video Editor & Filmmaker in Pune, India',
-    description: 'Ritik Soni is a Pune-based Content Creator, Film Director, and Video Editor creating high-retention short-form reels, YouTube videos, and cinematic brand films.',
+    title: 'Ritik Soni | Global Content Creator, Video Editor & Filmmaker',
+    description: 'Ritik Soni is a Global Content Creator, Film Director, and Video Editor creating high-retention short-form reels, YouTube videos, and cinematic brand films.',
     name: 'Home',
   },
   '/about': {
-    title: 'About Ritik Soni | Content Creator, Director & Video Editor in Pune',
-    description: 'Learn about Ritik Soni, a Pune-based Content Creator, commercial filmmaker, and video editor crafting viral hooks and high-retention visual stories.',
+    title: 'About Ritik Soni | Global Content Creator, Director & Video Editor',
+    description: 'Learn about Ritik Soni, a Global Content Creator, commercial filmmaker, and video editor crafting viral hooks and high-retention visual stories.',
     name: 'About',
   },
   '/work': {
-    title: 'Portfolio & Commercial Projects | Ritik Soni Pune',
-    description: 'Explore video editing, content creation, and directorial projects by Ritik Soni in Pune, featuring commercial brand films, social reels, and product videos.',
+    title: 'Portfolio & Commercial Projects | Ritik Soni Global',
+    description: 'Explore video editing, content creation, and directorial projects by Ritik Soni globally, featuring commercial brand films, social reels, and product videos.',
     name: 'Work',
   },
   '/process': {
@@ -26,13 +26,13 @@ const PAGE_METADATA = {
     name: 'Process',
   },
   '/skills': {
-    title: 'Editing Suite & Creator Tools | Ritik Soni Pune',
+    title: 'Editing Suite & Creator Tools | Ritik Soni Global',
     description: 'Technical proficiency in Adobe Premiere Pro, After Effects, DaVinci Resolve Studio, and algorithmic retention workflows.',
     name: 'Skills',
   },
   '/contact': {
-    title: 'Hire Ritik Soni | Content Creator & Video Lead in Pune',
-    description: 'Hire Ritik Soni for commercial video editing, content creation, UGC campaigns, or directorial commissions in Pune and across India.',
+    title: 'Hire Ritik Soni | Global Content Creator & Video Lead',
+    description: 'Hire Ritik Soni for commercial video editing, content creation, UGC campaigns, or directorial commissions globally.',
     name: 'Contact',
   },
   '/resume': {
@@ -91,7 +91,7 @@ export default function usePageMetadata() {
     let title = meta.title;
 
     if (pathname === '/' && settings?.studioTitle && settings.studioTitle !== 'Ritik Soni' && settings.studioTitle !== 'Ritik Soni Creative Studios') {
-      title = `${settings.studioTitle} | Video Editor & Filmmaker in Pune, India`;
+      title = `${settings.studioTitle} | Global Video Editor & Filmmaker`;
     }
     document.title = title;
 
@@ -116,7 +116,7 @@ export default function usePageMetadata() {
     setOrCreateMeta('og:image', 'property', ogImage);
     setOrCreateMeta('og:image:width', 'property', '1200');
     setOrCreateMeta('og:image:height', 'property', '630');
-    setOrCreateMeta('og:image:alt', 'property', 'Ritik Soni, video editor and filmmaker in Pune');
+    setOrCreateMeta('og:image:alt', 'property', 'Ritik Soni, Global video editor and filmmaker');
 
     // Twitter Card
     setOrCreateMeta('twitter:card', 'property', 'summary_large_image');

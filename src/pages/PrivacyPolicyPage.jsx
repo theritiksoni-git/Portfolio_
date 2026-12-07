@@ -92,7 +92,7 @@ export default function PrivacyPolicyPage() {
               </p>
               <div className="p-4 rounded-xl bg-zinc-900/60 border border-white/5 font-mono text-xs text-zinc-300 space-y-1">
                 <div><strong className="text-cyan-300">Entity:</strong> Ritik Soni (Independent Creator & Commercial Director)</div>
-                <div><strong className="text-cyan-300">Location:</strong> Pune, Maharashtra, India (Coordinates: 18.5204° N, 73.8567° E)</div>
+                <div><strong className="text-cyan-300">Location:</strong> Global (Worldwide Remote Operations)</div>
                 <div><strong className="text-cyan-300">Primary Contact:</strong> theritiksoni@gmail.com</div>
                 <div><strong className="text-cyan-300">Portfolio URL:</strong> https://www.ritiksoni.in/</div>
               </div>

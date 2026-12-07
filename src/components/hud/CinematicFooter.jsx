@@ -1,6 +1,6 @@
 import React from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Disc, ArrowUp, FileText, Mail } from 'lucide-react';
+import { Disc, ArrowUp, Mail } from 'lucide-react';
 import sound from '../../utils/SoundEngine';
 import usePortfolioData from '../../utils/usePortfolioData';
 
@@ -49,7 +49,7 @@ const renderSocialIcon = (platform = '') => {
 };
 
 const CinematicFooter = ({ onOpenResume }) => {
-  const { socialLinks, settings, availability } = usePortfolioData();
+  const { socialLinks, settings } = usePortfolioData();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -71,45 +71,36 @@ const CinematicFooter = ({ onOpenResume }) => {
   };
 
   return (
-    <footer className="relative z-10 border-t border-white/10 bg-black/90 backdrop-blur-2xl py-14 px-4 sm:px-6 lg:px-12">
-      <div className="max-w-7xl mx-auto space-y-12">
+    <footer className="relative z-10 border-t border-white/10 bg-black/90 py-10 sm:py-12 px-4 sm:px-6 lg:px-12">
+      <div className="max-w-7xl mx-auto space-y-8">
         
-        {/* Upper Footer: Brand & Scene Index Grid */}
+        {/* Upper Footer: Brand Mark, Scene Index & Quick Utility */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start justify-between">
           
-          {/* Brand & Slate Info (Col 5) */}
-          <div className="md:col-span-5 space-y-4">
+          {/* Brand Slate Identity (Col 4) */}
+          <div className="md:col-span-4 space-y-2.5">
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-lg bg-zinc-900 border border-cyan-500/40 flex items-center justify-center">
+              <div className="w-8 h-8 rounded-lg bg-zinc-900 border border-cyan-500/40 flex items-center justify-center shrink-0">
                 <Disc className="w-4 h-4 text-cyan-400 animate-spin-slow" />
               </div>
               <div>
                 <div className="font-syne font-bold text-base tracking-wider text-white flex items-center gap-1.5">
                   {settings?.studioTitle ? settings.studioTitle.toUpperCase() : 'RITIK SONI'}
-                  <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-cyan-400" />
                 </div>
-                <div className="text-[10px] tracking-widest text-zinc-400 font-mono">
-                  CONTENT CREATOR • VIDEO EDITOR • SMM
+                <div className="text-[10px] tracking-widest text-zinc-500 font-mono uppercase">
+                  GLOBAL PRODUCTION &amp; POST
                 </div>
               </div>
             </div>
-
-            <p className="text-xs text-zinc-400 font-light leading-relaxed max-w-sm">
-              Directing commercial films, viral retention cuts, and full-funnel content architectures that bridge cinematic emotion with algorithmic scale.
-            </p>
-
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-950 border border-white/10 text-cyan-300 font-mono text-[10px] tracking-widest uppercase">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" />
-              <span>{availability?.status || 'BOOKING Q2 / Q3 2026'}</span>
-            </div>
           </div>
 
-          {/* Scene Navigation Index (Col 4) */}
-          <div className="md:col-span-4 space-y-3">
-            <div className="text-[11px] font-mono tracking-widest text-zinc-500 uppercase">
-              {"// CINEMATIC SCENE INDEX"}
+          {/* Scene Navigation Index (Col 5) */}
+          <div className="md:col-span-5 space-y-2.5">
+            <div className="text-[10px] font-mono tracking-widest text-zinc-500 uppercase">
+              {"// SCENE INDEX"}
             </div>
-            <div className="grid grid-cols-2 gap-2 text-xs font-mono">
+            <div className="grid grid-cols-3 gap-1.5 text-xs font-mono">
               {FOOTER_NAV.map((item) => {
                 const isActive = location.pathname === item.path;
                 return (
@@ -117,7 +108,7 @@ const CinematicFooter = ({ onOpenResume }) => {
                     key={item.path}
                     onClick={() => handleNav(item.path)}
                     onMouseEnter={() => sound.playHover()}
-                    className={`text-left min-h-[38px] sm:min-h-0 py-2 sm:py-1 px-2.5 rounded-md transition-colors flex items-center gap-1.5 ${
+                    className={`text-left min-h-[34px] py-1 px-2 rounded-md transition-colors flex items-center gap-1.5 cursor-pointer ${
                       isActive
                         ? 'text-cyan-400 bg-cyan-950/40 font-semibold border border-cyan-500/30'
                         : 'text-zinc-400 hover:text-white hover:bg-white/5'
@@ -131,39 +122,19 @@ const CinematicFooter = ({ onOpenResume }) => {
             </div>
           </div>
 
-          {/* Production Credentials & Actions (Col 3) */}
-          <div className="md:col-span-3 space-y-4 md:text-right flex flex-col md:items-end">
-            <div className="text-[11px] font-mono tracking-widest text-zinc-500 uppercase">
-              {"// CREDITS & ACTIONS"}
-            </div>
+          {/* Social Links & Scroll Top (Col 3) */}
+          <div className="md:col-span-3 flex flex-wrap md:flex-col md:items-end justify-between gap-3">
+            <button
+              onClick={handleScrollTop}
+              onMouseEnter={() => sound.playHover()}
+              data-cursor="TOP"
+              className="inline-flex items-center gap-1.5 min-h-[34px] px-3.5 py-1 rounded-full bg-zinc-900 border border-white/10 hover:border-zinc-700 text-zinc-400 hover:text-zinc-200 text-xs font-mono tracking-wider uppercase transition-all duration-300 cursor-pointer"
+            >
+              <span>BACK TO TOP</span>
+              <ArrowUp className="w-3 h-3 text-cyan-400" />
+            </button>
 
-            <div className="flex flex-wrap md:justify-end gap-2.5">
-              <button
-                onClick={() => {
-                  sound.playClick();
-                  onOpenResume();
-                }}
-                onMouseEnter={() => sound.playHover()}
-                data-cursor="RESUME"
-                className="inline-flex items-center gap-1.5 min-h-[40px] sm:min-h-0 px-4 py-2 sm:px-3.5 sm:py-1.5 rounded-full bg-cyan-950/40 border border-cyan-500/50 hover:border-cyan-400 text-cyan-300 hover:text-white text-xs font-mono font-semibold tracking-wider uppercase shadow-[0_0_15px_rgba(56,189,248,0.25)] hover:shadow-[0_0_22px_rgba(56,189,248,0.5)] transition-all duration-300"
-              >
-                <FileText className="w-3.5 h-3.5 text-cyan-400" />
-                <span>RESUME (PDF)</span>
-              </button>
-
-              <button
-                onClick={handleScrollTop}
-                onMouseEnter={() => sound.playHover()}
-                data-cursor="TOP"
-                className="inline-flex items-center gap-1 min-h-[40px] sm:min-h-0 px-3.5 py-2 sm:px-3 sm:py-1.5 rounded-full bg-zinc-900 border border-white/10 hover:border-zinc-700 text-zinc-400 hover:text-zinc-200 text-xs font-mono tracking-wider uppercase transition-all duration-300"
-              >
-                <span>TOP</span>
-                <ArrowUp className="w-3 h-3 text-cyan-400" />
-              </button>
-            </div>
-
-            {/* Social Icons */}
-            <div className="flex items-center gap-2.5 pt-2">
+            <div className="flex items-center gap-2">
               {activeSocials.map((s, idx) => (
                 <a
                   key={s.id || s.platform || s.name || idx}
@@ -172,7 +143,7 @@ const CinematicFooter = ({ onOpenResume }) => {
                   rel="noopener noreferrer"
                   aria-label={s.platform || s.name}
                   onMouseEnter={() => sound.playHover()}
-                  className="w-10 h-10 sm:w-8 sm:h-8 rounded-lg bg-zinc-900 border border-white/10 flex items-center justify-center text-zinc-400 hover:text-cyan-300 hover:border-cyan-500/40 hover:scale-105 transition-all duration-300"
+                  className="w-9 h-9 rounded-lg bg-zinc-900 border border-white/10 flex items-center justify-center text-zinc-400 hover:text-cyan-300 hover:border-cyan-500/40 transition-colors"
                 >
                   {renderSocialIcon(s.platform || s.name)}
                 </a>
@@ -182,18 +153,26 @@ const CinematicFooter = ({ onOpenResume }) => {
 
         </div>
 
-        {/* Lower Footer: Telemetry, Legal & Copyright Bar */}
-        <div className="pt-8 border-t border-white/10 flex flex-col md:flex-row items-center justify-between gap-4 font-mono text-[11px] text-zinc-400">
+        {/* Lower Footer: Legal, Utility Links & Technical Slate */}
+        <div className="pt-6 border-t border-white/10 flex flex-col md:flex-row items-center justify-between gap-4 font-mono text-[11px] text-zinc-400">
           <div className="flex flex-wrap items-center justify-center md:justify-start gap-2.5 sm:gap-3">
-            <div className="flex items-center gap-2 text-zinc-300">
-              <span className="w-1.5 h-1.5 rounded-full bg-cyan-400" />
-              <span>© {new Date().getFullYear()} RITIK SONI. ALL RIGHTS RESERVED.</span>
-            </div>
-            <span className="text-zinc-600 hidden sm:inline">•</span>
+            <span className="text-zinc-300">© {new Date().getFullYear()} RITIK SONI</span>
+            <span className="text-zinc-600">•</span>
+            <button
+              onClick={() => {
+                sound.playClick();
+                onOpenResume();
+              }}
+              onMouseEnter={() => sound.playHover()}
+              className="py-1 sm:py-0 text-zinc-400 hover:text-cyan-300 underline underline-offset-4 decoration-white/15 hover:decoration-cyan-400 transition-colors cursor-pointer"
+            >
+              RESUME
+            </button>
+            <span className="text-zinc-600">•</span>
             <button
               onClick={() => handleNav('/privacy')}
               onMouseEnter={() => sound.playHover()}
-              className="py-1.5 sm:py-0 text-zinc-400 hover:text-cyan-300 underline underline-offset-4 decoration-white/15 hover:decoration-cyan-400 transition-colors"
+              className="py-1 sm:py-0 text-zinc-400 hover:text-cyan-300 underline underline-offset-4 decoration-white/15 hover:decoration-cyan-400 transition-colors cursor-pointer"
             >
               PRIVACY POLICY
             </button>
@@ -201,18 +180,18 @@ const CinematicFooter = ({ onOpenResume }) => {
             <button
               onClick={() => handleNav('/terms')}
               onMouseEnter={() => sound.playHover()}
-              className="py-1.5 sm:py-0 text-zinc-400 hover:text-cyan-300 underline underline-offset-4 decoration-white/15 hover:decoration-cyan-400 transition-colors"
+              className="py-1 sm:py-0 text-zinc-400 hover:text-cyan-300 underline underline-offset-4 decoration-white/15 hover:decoration-cyan-400 transition-colors cursor-pointer"
             >
-              TERMS & CONDITIONS
+              TERMS &amp; CONDITIONS
             </button>
           </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-zinc-400 text-[10px] sm:text-[11px]">
-            <span>24.00 FPS MASTER</span>
+          <div className="flex flex-wrap items-center justify-center gap-2 text-zinc-500 text-[10px]">
+            <span>24 FPS MASTER</span>
             <span>•</span>
-            <span>4K DCI CINEMA</span>
+            <span>4K DCI</span>
             <span>•</span>
-            <span className="text-cyan-400 font-medium">WEBGL 3D ENVIRONMENT</span>
+            <span className="text-cyan-400/90">WEBGL 3D</span>
           </div>
         </div>
 

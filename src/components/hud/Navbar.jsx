@@ -88,7 +88,7 @@ const Navbar = ({ onOpenResume, isBackgroundSoundOn, onToggleBackgroundSound, is
             ? 'translate-y-0'
             : '-translate-y-full shadow-none pointer-events-none'
         } ${
-          scrolled ? 'py-2.5 sm:py-3 bg-black/85 backdrop-blur-xl border-b border-white/10 shadow-2xl' : 'py-3.5 sm:py-5 bg-transparent'
+          scrolled ? 'py-2.5 sm:py-3 bg-black/90 backdrop-blur-xl border-b border-white/10 shadow-2xl' : 'py-3.5 sm:py-5 bg-transparent'
         }`}
       >
         <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 flex items-center justify-between gap-2">

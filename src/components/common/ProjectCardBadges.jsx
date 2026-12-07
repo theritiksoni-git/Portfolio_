@@ -16,12 +16,12 @@ export const ClientLogoBadge = ({ client, badge, showBadge = false }) => {
       {logoSrc ? (
         <div
           title={client}
-          className="h-6 px-2.5 py-0.5 rounded-full bg-black/75 backdrop-blur-md border border-white/15 flex items-center justify-center shadow-md transition-all duration-300 hover:border-cyan-400/60 hover:bg-black/90 overflow-hidden"
+          className="h-6 px-2.5 py-0.5 rounded-full bg-black/80 border border-white/15 flex items-center justify-center shadow-md transition-colors duration-300 hover:border-cyan-400/60 hover:bg-black overflow-hidden"
         >
           <img
             src={logoSrc}
             alt={client}
-            className={`object-contain filter brightness-0 invert opacity-95 transition-all hover:opacity-100 ${
+            className={`object-contain filter brightness-0 invert opacity-95 transition-opacity hover:opacity-100 ${
               client.includes('Aden')
                 ? 'h-5 sm:h-5.5 w-auto max-w-[75px] scale-[1.75]'
                 : 'h-3 sm:h-3.5 w-auto max-w-[65px]'
@@ -31,25 +31,25 @@ export const ClientLogoBadge = ({ client, badge, showBadge = false }) => {
       ) : client === 'Zaggle' ? (
         <div
           title="Zaggle FinTech"
-          className="h-6 px-2.5 rounded-full bg-black/75 backdrop-blur-md border border-white/15 flex items-center justify-center shadow-md"
+          className="h-6 px-2.5 rounded-full bg-black/80 border border-white/15 flex items-center justify-center shadow-md"
         >
           <span className="font-syne font-black text-[10px] tracking-wider text-white">ZAGGLE</span>
         </div>
       ) : client === 'Yukio' ? (
         <div
           title="Yukio Living"
-          className="h-6 px-2.5 rounded-full bg-black/75 backdrop-blur-md border border-white/15 flex items-center justify-center shadow-md"
+          className="h-6 px-2.5 rounded-full bg-black/80 border border-white/15 flex items-center justify-center shadow-md"
         >
           <span className="font-syne font-black text-[10px] tracking-wider text-white">YUKIO</span>
         </div>
       ) : (
-        <div className="h-6 px-2.5 rounded-full bg-black/75 backdrop-blur-md border border-cyan-500/30 text-cyan-300 font-mono text-[9px] tracking-wider uppercase font-semibold flex items-center justify-center shadow-md">
+        <div className="h-6 px-2.5 rounded-full bg-black/80 border border-cyan-500/30 text-cyan-300 font-mono text-[9px] tracking-wider uppercase font-semibold flex items-center justify-center shadow-md">
           {client.replace('Content', '').trim()}
         </div>
       )}
 
       {showBadge && badge && (
-        <span className="hidden sm:inline-flex items-center h-6 px-2 rounded-full bg-zinc-900/80 backdrop-blur-md border border-white/10 text-zinc-300 font-mono text-[9px] tracking-wider uppercase">
+        <span className="hidden sm:inline-flex items-center h-6 px-2 rounded-full bg-zinc-900/90 border border-white/10 text-zinc-300 font-mono text-[9px] tracking-wider uppercase">
           {badge}
         </span>
       )}

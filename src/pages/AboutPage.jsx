@@ -1,14 +1,12 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { 
-  Aperture, 
-  ArrowRight, 
-  TrendingUp, 
-  Film, 
-  Clock, 
-  Globe, 
+import {
+  Aperture,
+  ArrowRight,
+  ChevronDown,
+  Copy,
+  Check,
   Sparkles,
-  ChevronDown
 } from 'lucide-react';
 import AboutSection from '../components/sections/AboutSection';
 import ExperienceSection from '../components/sections/ExperienceSection';
@@ -16,11 +14,28 @@ import PhilosophySection from '../components/sections/PhilosophySection';
 import sound from '../utils/SoundEngine';
 import usePortfolioData from '../utils/usePortfolioData';
 
+const TELEMETRY_HIGHLIGHTS = [
+  { key: 'reach', value: '50M+', label: 'Organic Impressions', accent: 'text-cyan-400' },
+  { key: 'cuts', value: '100+', label: 'Commercial Cuts', accent: 'text-amber-400' },
+  { key: 'craft', value: '5+ YRS', label: 'Post-Production Craft', accent: 'text-sky-400' },
+];
+
+const ANCHOR_NAV = [
+  { id: 'about', code: '01', label: 'DOSSIER & TV' },
+  { id: 'about-codex', code: '02', label: 'CRAFT PILLARS' },
+  { id: 'experience', code: '03', label: 'NLE TIMELINE' },
+  { id: 'philosophy', code: '04', label: 'PHILOSOPHY' },
+];
+
 const AboutPage = () => {
   const navigate = useNavigate();
   const { settings, availability } = usePortfolioData();
+  const [copiedEmail, setCopiedEmail] = useState(false);
+
   const name = settings?.name || 'Ritik Soni';
-  const firstName = name.split(' ')[0].toUpperCase();
+  const firstName = name.split(' ')[0].toUpperCase() || 'ME';
+  const adminEmail = settings?.adminEmail || 'theritiksoni@gmail.com';
+  const bookingStatus = availability?.status || 'Booking Q2 / Q3 2026';
 
   const scrollToAnchor = (id) => {
     sound.playClick();
@@ -30,156 +45,149 @@ const AboutPage = () => {
     }
   };
 
+  const handleCopyEmail = () => {
+    sound.playClick();
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(adminEmail);
+      setCopiedEmail(true);
+      setTimeout(() => setCopiedEmail(false), 2200);
+    }
+  };
+
   return (
     <div className="pt-24 sm:pt-32 pb-16 sm:pb-20 cinematic-page-enter">
-      {/* Dedicated Page Header & Dossier Introduction */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-8">
-        
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-950/40 border border-cyan-500/30 text-cyan-300 font-mono text-[10px] sm:text-[11px] tracking-wider sm:tracking-widest uppercase mb-4 shadow-[0_0_15px_rgba(6,182,212,0.15)] max-w-full">
-          <Aperture className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
-          <span className="truncate sm:whitespace-normal">{'SCENE 02 // CREATOR DOSSIER • BIO & CAREER'}</span>
-        </div>
+      {/* Unified Director's Dossier Header */}
+      <header className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-2 sm:mb-4">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <div className="space-y-3">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-950/40 border border-cyan-500/30 text-cyan-300 font-mono text-[10px] sm:text-[11px] tracking-wider sm:tracking-widest uppercase max-w-full">
+              <Aperture className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+              <span className="truncate">{'SCENE 02 // CREATOR & DIRECTOR DOSSIER'}</span>
+            </div>
 
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 sm:gap-6">
-          <div>
-            <h1 className="font-syne text-4xl sm:text-5xl lg:text-6xl font-extrabold uppercase text-white tracking-tight">
+            <h1 className="font-syne text-4xl sm:text-5xl lg:text-6xl font-extrabold uppercase text-white tracking-tight leading-none">
               ABOUT{' '}
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-sky-300 to-blue-400">
-                {firstName || 'ME'}
+                {firstName}
               </span>
             </h1>
-            <p className="mt-3 text-sm sm:text-base text-zinc-300 max-w-2xl font-light leading-relaxed">
-              {settings?.bioSummary || `The intersection of content creation, cinematic production mastery, and audience psychology. Discover ${name}'s creator channels, production journey with premier brands, and directorial philosophy.`}
+
+            <p className="text-sm sm:text-base text-zinc-300 max-w-2xl font-light leading-relaxed">
+              {settings?.bioSummary ||
+                `Content Creator, Film Director & Video Editor bridging retention psychology with disciplined cinematic post-production across brand campaigns and flagship digital formats.`}
             </p>
           </div>
 
-          {/* Quick Anchor Navigation Jump Pills */}
-          <div className="flex flex-wrap items-center gap-2">
+          {/* Direct Email Utility */}
+          <div className="flex items-center gap-2.5 shrink-0">
             <button
-              onClick={() => scrollToAnchor('about')}
-              className="min-h-[38px] px-3 py-2 rounded-full bg-zinc-900 hover:bg-zinc-800 border border-white/10 hover:border-cyan-500/40 font-mono text-[10px] text-zinc-400 hover:text-cyan-300 uppercase tracking-wider transition-all flex items-center gap-1.5"
+              type="button"
+              onClick={handleCopyEmail}
+              onMouseEnter={() => sound.playHover()}
+              className="min-h-[40px] px-4 py-2 rounded-full bg-zinc-950/90 hover:bg-zinc-900 border border-white/15 hover:border-cyan-400/50 text-xs font-mono text-zinc-200 flex items-center gap-2 transition-all active:scale-95 cursor-pointer"
+              title="Copy direct studio email"
             >
-              <span>01 // BIO & CREATOR HUBS</span>
-              <ChevronDown className="w-3 h-3 text-cyan-400" />
-            </button>
-            <button
-              onClick={() => scrollToAnchor('experience')}
-              className="min-h-[38px] px-3 py-2 rounded-full bg-zinc-900 hover:bg-zinc-800 border border-white/10 hover:border-cyan-500/40 font-mono text-[10px] text-zinc-400 hover:text-cyan-300 uppercase tracking-wider transition-all flex items-center gap-1.5"
-            >
-              <span>02 // NLE TIMELINE</span>
-              <ChevronDown className="w-3 h-3 text-cyan-400" />
-            </button>
-            <button
-              onClick={() => scrollToAnchor('philosophy')}
-              className="min-h-[38px] px-3 py-2 rounded-full bg-zinc-900 hover:bg-zinc-800 border border-white/10 hover:border-cyan-500/40 font-mono text-[10px] text-zinc-400 hover:text-cyan-300 uppercase tracking-wider transition-all flex items-center gap-1.5"
-            >
-              <span>03 // PHILOSOPHY</span>
-              <ChevronDown className="w-3 h-3 text-cyan-400" />
+              {copiedEmail ? (
+                <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+              ) : (
+                <Copy className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+              )}
+              <span>{copiedEmail ? 'EMAIL COPIED TO CLIPBOARD' : adminEmail}</span>
             </button>
           </div>
         </div>
 
-        {/* Executive Impact Telemetry Strip */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-4 mt-7 sm:mt-8 pt-6 border-t border-white/10">
-          
-          <div className="p-3 sm:p-4 rounded-2xl bg-zinc-950/80 border border-white/10 backdrop-blur-md flex items-center gap-2.5 sm:gap-3.5 group hover:border-cyan-500/30 transition-all min-w-0">
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-cyan-950/60 border border-cyan-500/30 flex items-center justify-center text-cyan-400 shrink-0 group-hover:scale-105 transition-transform">
-              <TrendingUp className="w-4 h-4 sm:w-5 sm:h-5" />
+        {/* Box-Free Hairline Telemetry Bar (Eliminates Card Clutter & Text Clipping) */}
+        <div className="mt-7 grid grid-cols-2 lg:grid-cols-4 border-y border-white/10">
+          {TELEMETRY_HIGHLIGHTS.map((stat, idx) => (
+            <div
+              key={stat.key}
+              className={`py-3.5 sm:py-4 px-3 sm:px-5 ${
+                idx < 2 ? 'border-b lg:border-b-0' : ''
+              } ${idx % 2 === 0 ? 'border-r' : 'lg:border-r'} border-white/10`}
+            >
+              <div className={`font-syne font-black text-xl sm:text-2xl ${stat.accent} leading-tight`}>
+                {stat.value}
+              </div>
+              <div className="font-mono text-[9.5px] sm:text-[10px] text-zinc-400 uppercase tracking-wider mt-0.5">
+                {stat.label}
+              </div>
             </div>
-            <div className="min-w-0">
-              <div className="font-syne font-extrabold text-lg sm:text-2xl text-white leading-tight">50M+</div>
-              <div className="font-mono text-[9px] sm:text-[10px] text-zinc-400 uppercase tracking-wider leading-snug">Organic Impressions</div>
+          ))}
+          <div className="py-3.5 sm:py-4 px-3 sm:px-5">
+            <div className="font-syne font-black text-base sm:text-2xl text-white leading-tight">
+              Global
             </div>
-          </div>
-
-          <div className="p-3 sm:p-4 rounded-2xl bg-zinc-950/80 border border-white/10 backdrop-blur-md flex items-center gap-2.5 sm:gap-3.5 group hover:border-amber-500/30 transition-all min-w-0">
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-amber-950/60 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0 group-hover:scale-105 transition-transform">
-              <Film className="w-4 h-4 sm:w-5 sm:h-5" />
-            </div>
-            <div className="min-w-0">
-              <div className="font-syne font-extrabold text-lg sm:text-2xl text-white leading-tight">100+</div>
-              <div className="font-mono text-[9px] sm:text-[10px] text-zinc-400 uppercase tracking-wider leading-snug">Commercial Cuts</div>
-            </div>
-          </div>
-
-          <div className="p-3 sm:p-4 rounded-2xl bg-zinc-950/80 border border-white/10 backdrop-blur-md flex items-center gap-2.5 sm:gap-3.5 group hover:border-blue-500/30 transition-all min-w-0">
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-blue-950/60 border border-blue-500/30 flex items-center justify-center text-blue-400 shrink-0 group-hover:scale-105 transition-transform">
-              <Clock className="w-4 h-4 sm:w-5 sm:h-5" />
-            </div>
-            <div className="min-w-0">
-              <div className="font-syne font-extrabold text-lg sm:text-2xl text-white leading-tight">5+ Years</div>
-              <div className="font-mono text-[9px] sm:text-[10px] text-zinc-400 uppercase tracking-wider leading-snug">Post-Production Craft</div>
+            <div className="font-mono text-[9.5px] sm:text-[10px] text-emerald-400 uppercase tracking-wider mt-0.5 truncate">
+              {bookingStatus}
             </div>
           </div>
-
-          <div className="p-3 sm:p-4 rounded-2xl bg-zinc-950/80 border border-white/10 backdrop-blur-md flex items-center gap-2.5 sm:gap-3.5 group hover:border-emerald-500/30 transition-all min-w-0">
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-950/60 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0 group-hover:scale-105 transition-transform">
-              <Globe className="w-4 h-4 sm:w-5 sm:h-5" />
-            </div>
-            <div className="min-w-0">
-              <div className="font-syne font-extrabold text-sm sm:text-lg text-white leading-tight">Pune &amp; Mumbai</div>
-              <div className="font-mono text-[9px] sm:text-[10px] text-emerald-400 uppercase tracking-wider leading-snug break-words">{availability?.status || 'Open for Global Retainers'}</div>
-            </div>
-          </div>
-
         </div>
 
-      </div>
+        {/* Hairline Section Index Jump Strip */}
+        <nav
+          aria-label="About page sections"
+          className="flex items-center gap-4 sm:gap-6 overflow-x-auto no-scrollbar pr-6 sm:pr-0 pt-2 border-b border-white/10 font-mono text-[10.5px]"
+        >
+          {ANCHOR_NAV.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => scrollToAnchor(item.id)}
+              onMouseEnter={() => sound.playHover()}
+              className="min-h-[38px] py-2 inline-flex items-center gap-1.5 text-zinc-400 hover:text-cyan-300 transition-colors whitespace-nowrap shrink-0 cursor-pointer focus:outline-none"
+            >
+              <span className="text-cyan-400/75 font-bold">{item.code}</span>
+              <span className="text-zinc-600">{'//'}</span>
+              <span className="tracking-wider uppercase">{item.label}</span>
+              <ChevronDown className="w-3 h-3 text-zinc-600" />
+            </button>
+          ))}
+        </nav>
+      </header>
 
-      {/* Part 1: Creative Identity, Retro TV & Interactive Story Modes */}
+      {/* Part 1: Interactive CRT Broadcast Monitor, Dossier Modes, Pillars & Channels */}
       <AboutSection />
 
-      {/* Part 2: Production Experience & Interactive NLE Timeline Suite */}
-      <div id="experience" className="border-t border-white/10">
+      {/* Part 2: Interactive Multi-Track NLE Timeline */}
+      <div className="border-t border-white/10">
         <ExperienceSection />
       </div>
 
-      {/* Part 3: Artistic Philosophy Statement */}
-      <div id="philosophy" className="border-t border-white/10">
+      {/* Part 3: Creative Philosophy Statement */}
+      <div className="border-t border-white/10">
         <PhilosophySection />
       </div>
 
-      {/* Next Step: Dual Navigation Call-To-Action */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-16 text-center">
-        <div className="rounded-3xl bg-zinc-950/80 border border-white/10 p-8 sm:p-12 backdrop-blur-xl flex flex-col md:flex-row items-center justify-between gap-6 shadow-[0_0_50px_rgba(0,0,0,0.6)]">
-          <div className="text-center md:text-left">
-            <div className="text-[11px] font-mono text-cyan-400 tracking-widest uppercase mb-1 flex items-center justify-center md:justify-start gap-1.5">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>CONTINUE THE CINEMATIC JOURNEY</span>
+      {/* Next Scene Transition */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6 sm:mt-10">
+        <div className="pt-10 border-t border-white/10 flex flex-col lg:flex-row items-center justify-between gap-6">
+          <div className="text-center lg:text-left">
+            <div className="text-[11px] font-mono text-cyan-400 tracking-widest uppercase mb-1 flex items-center justify-center lg:justify-start gap-1.5">
+              <Sparkles className="w-3.5 h-3.5 shrink-0" />
+              <span>{'NEXT SCENE // 03 • CINEMATIC ARCHIVE'}</span>
             </div>
-            <h3 className="font-syne text-2xl sm:text-3xl font-bold uppercase text-white">
+            <h2 className="font-syne text-2xl sm:text-3xl font-bold uppercase text-white">
               EXPLORE DIRECTED FILMS OR STORY PROCESS
-            </h3>
+            </h2>
             <p className="text-xs sm:text-sm text-zinc-400 font-light mt-1">
               Inspect the commercial reel or dive into the 6-stage storytelling framework.
             </p>
           </div>
-          <div className="flex flex-col sm:flex-row gap-3 flex-shrink-0">
-            <button
-              onClick={() => {
-                sound.playLensClick();
-                navigate('/work');
-              }}
-              onMouseEnter={() => sound.playHover()}
-              data-cursor="WORK"
-              className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full bg-cyan-500 hover:bg-cyan-400 text-black font-mono font-bold text-xs tracking-wider uppercase transition-all duration-300 shadow-[0_0_25px_rgba(56,189,248,0.4)] hover:scale-105"
-            >
-              <span>VIEW WORK (SCENE 03)</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
 
-            <button
-              onClick={() => {
-                sound.playLensClick();
-                navigate('/process');
-              }}
-              onMouseEnter={() => sound.playHover()}
-              data-cursor="PROCESS"
-              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-zinc-900 hover:bg-zinc-800 text-zinc-200 hover:text-white border border-white/10 font-mono text-xs tracking-wider uppercase transition-all duration-300"
-            >
-              <span>STORY PROCESS (SCENE 04)</span>
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => {
+              sound.playLensClick();
+              navigate('/work');
+            }}
+            onMouseEnter={() => sound.playHover()}
+            data-cursor="WORK"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full bg-cyan-500 hover:bg-cyan-400 text-black font-mono font-bold text-xs tracking-wider uppercase whitespace-nowrap transition-all duration-300 shadow-[0_0_25px_rgba(56,189,248,0.4)] hover:scale-105 cursor-pointer shrink-0"
+          >
+            <span>VIEW WORK (SCENE 03)</span>
+            <ArrowRight className="w-4 h-4 shrink-0" />
+          </button>
         </div>
       </div>
     </div>
